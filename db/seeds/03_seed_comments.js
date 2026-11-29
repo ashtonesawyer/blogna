@@ -7,10 +7,10 @@
 export const seed = async function seed(knex) {
   // Deletes ALL existing entries
   await knex('comments').del();
+  await knex.raw("SELECT setval(pg_get_serial_sequence('comments', 'id'), 1, false);"); // reset id to 1
 
   await knex('comments').insert([
     {
-      id: 1,
       content: 'You truly are KENOUGH, my fellow Ken.',
       author_id: 2,
       post_id: 1,
