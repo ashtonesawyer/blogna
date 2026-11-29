@@ -1,12 +1,18 @@
 import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router';
+import useAuth from '../context/useAuth';
 
 // main function for logging into an account
 const Login = function Login() {
+  // access authentication and page navigation
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // store email and password entered by user
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [validated, setValidated] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -16,7 +22,6 @@ const Login = function Login() {
     e.preventDefault();
 
     // reset previous messages
-    setSubmitted(false);
     setError('');
 
     // check if the form is valid
@@ -33,36 +38,14 @@ const Login = function Login() {
     setLoading(true);
 
     try {
-      // send login info to backend
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
+      // authetnicate user through context
+      await login(email, password);
 
-      // retrieve response from backend
-      const data = await response.json();
-
-      // check if login was unsuccessful
-      if (!response.ok) {
-        setError(data.errors?.[0]?.message || data.msg || 'Unable to log in.');
-        return;
-      }
-
-      // show success message and reset form
-      setSubmitted(true);
-      setEmail('');
-      setPassword('');
-      setValidated(false);
-    } catch {
-      // handle connection errors
-      setError('Unable to connect to the server.');
+      // redirect user to requested page or homepage
+      navigate(location.state?.from || '/', { replace: true });
+    } catch (err) {
+      // show authentication error
+      setError(err.message || 'Unable to log in.');
     } finally {
       setLoading(false);
     }
@@ -72,14 +55,7 @@ const Login = function Login() {
     <main className="container mt-5">
       <h2>Sign in</h2>
 
-      {/* show message when login successful */}
-      {submitted && (
-        <div className="alert alert-success" role="alert">
-          Successfully logged in.
-        </div>
-      )}
-
-      {/* if unsuccessful */}
+      {/* if unsuccessful [success redirects to home] */}
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}
