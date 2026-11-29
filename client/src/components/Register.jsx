@@ -8,21 +8,67 @@ const Register = function Register() {
   const [password, setPassword] = useState('');
   const [validated, setValidated] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   // handle registration form submission
-  const handleSubmit = function handleSubmit(e) {
+  const handleSubmit = async function handleSubmit(e) {
     // prevent page from refreshing when submitting form
     e.preventDefault();
+
+    // reset previous messages
+    setSubmitted(false);
+    setError('');
 
     // check if the form is valid
     if (!e.currentTarget.checkValidity()) {
       setValidated(true);
-      setSubmitted(false);
       return;
     }
 
-    // show success message until backend is connected
-    setSubmitted(true);
+    // prevent multiple submissions
+    if (loading) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // send registration info to backend
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullname,
+          email,
+          password,
+        }),
+      });
+
+      // retrieve response from backend
+      const data = await response.json();
+
+      // check if registration was unsuccessful
+      if (!response.ok) {
+        setError(data.msg || 'Unable to register user.');
+        return;
+      }
+
+      // show success message and reset form
+      setSubmitted(true);
+      setFullname('');
+      setEmail('');
+      setPassword('');
+      setValidated('');
+      setValidated(false);
+    } catch {
+      // handle connection errors
+      setError('Unable to connect to the server.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,7 +79,14 @@ const Register = function Register() {
       {/* show message when form is submitted */}
       {submitted && (
         <div className="alert alert-success" role="alert">
-          Registration form submitted.
+          Account successfully registered.
+        </div>
+      )}
+
+      {/* if registration unsuccessful */}
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
         </div>
       )}
 
@@ -51,10 +104,14 @@ const Register = function Register() {
             placeholder="Enter your full name"
             value={fullname}
             onChange={(e) => setFullname(e.target.value)}
+            minLength={2}
+            maxLength={50}
             required
             pattern=".*\S+.*"
           />
-          <div className="invalid-feedback">Please enter your full name.</div>
+          <div className="invalid-feedback">
+            Please enter a full name between 2 and 50 characters.
+          </div>
         </div>
         {/* email input */}
         <div className="mb-3">
@@ -86,13 +143,16 @@ const Register = function Register() {
             onChange={(e) => setPassword(e.target.value)}
             minLength={10}
             maxLength={100}
+            pattern=".*\S+.*"
             required
           />
-          <div className="invalid-feedback">Please enter your password.</div>
+          <div className="invalid-feedback">
+            Please enter a valid password between 10 and 100 characters.
+          </div>
         </div>
         {/* submit registration information */}
-        <button type="submit" className="btn btn-primary">
-          Register
+        <button type="submit" className="btn btn-primary" disabled={loading}>
+          {loading ? 'Registering...' : 'Register'}
         </button>
       </form>
     </main>
