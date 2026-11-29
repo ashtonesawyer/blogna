@@ -7,10 +7,10 @@
 export const seed = async function seed(knex) {
   // Deletes ALL existing entries
   await knex('posts').del();
+  await knex.raw("SELECT setval(pg_get_serial_sequence('posts', 'id'), 1, false);"); // reset id to 1
 
   await knex('posts').insert([
     {
-      id: 1,
       title: 'Life may be a beach, but YOU are KENOUGH',
       content:
         'There you were, surfing through life on a wave made of hopes and dreams...\nBut suddenly, you run into a gnarly bump that sends you off your board.',
