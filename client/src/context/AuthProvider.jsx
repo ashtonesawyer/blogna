@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AuthContext from './AuthContext';
 
 // main function for managing authentication
@@ -6,6 +6,12 @@ const AuthProvider = function AuthProvider({ children }) {
   // store current user and authentication loading state
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // store message when session expires
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  // keep track of whether user was authenticated
+  const wasAuthenticated = useRef(false);
 
   // retrieve authenticated user when app loads
   useEffect(() => {
@@ -24,9 +30,16 @@ const AuthProvider = function AuthProvider({ children }) {
 
           if (active) {
             setUser(data.user);
+            wasAuthenticated.current = true;
           }
         } else if (response.status === 401 && active) {
+          // check if previosuly authenticated session has ended
+          if (wasAuthenticated.current) {
+            setSessionExpired(true);
+          }
+
           // clear user if session is invalid or expired
+          wasAuthenticated.current = false;
           setUser(null);
         }
       } catch (err) {
@@ -86,6 +99,8 @@ const AuthProvider = function AuthProvider({ children }) {
     const userData = await userResponse.json();
 
     setUser(userData.user);
+    wasAuthenticated.current = true;
+    setSessionExpired(false);
   };
 
   // log user out through backend
@@ -99,13 +114,17 @@ const AuthProvider = function AuthProvider({ children }) {
       throw new Error('Unable to log out.');
     }
 
-    // clear authenticated user
+    // clear authenticated user and session status
     setUser(null);
+    wasAuthenticated.current = false;
+    setSessionExpired(false);
   };
 
   // provide authentication info to components
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, login, logout, sessionExpired }}>
+      {children}
+    </AuthContext.Provider>
   );
 };
 

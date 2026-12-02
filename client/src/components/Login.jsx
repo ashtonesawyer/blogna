@@ -5,7 +5,7 @@ import useAuth from '../context/useAuth';
 // main function for logging into an account
 const Login = function Login() {
   // access authentication and page navigation
-  const { login } = useAuth();
+  const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -38,7 +38,7 @@ const Login = function Login() {
     setLoading(true);
 
     try {
-      // authetnicate user through context
+      // authenticate user through context
       await login(email, password);
 
       // redirect user to requested page or homepage
@@ -54,6 +54,13 @@ const Login = function Login() {
   return (
     <main className="container mt-5">
       <h2>Sign in</h2>
+
+      {/* show message when session expires */}
+      {sessionExpired && (
+        <div className="alert alert-warning" role="alert">
+          Your session has expired. Please sign in again.
+        </div>
+      )}
 
       {/* if unsuccessful [success redirects to home] */}
       {error && (

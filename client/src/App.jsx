@@ -7,6 +7,7 @@ import WritePost from './components/WritePost';
 import Login from './components/Login';
 import Register from './components/Register';
 import ProtectedRoute from './components/ProtectedRoute';
+import GuestRoute from './components/GuestRoute';
 
 // main application for handling page navigation
 const App = function App() {
@@ -18,8 +19,26 @@ const App = function App() {
       {/* display the correct page based on URL */}
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+
+        {/* prevent authenticated users from accessing login/registering */}
+        <Route
+          path="/login"
+          element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
+        />
+
         {/* require authentication to write post */}
         <Route
           path="/write"
