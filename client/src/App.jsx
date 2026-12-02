@@ -1,14 +1,16 @@
 import { Link, Outlet, Route, Routes, useParams } from 'react-router';
 import './App.css';
 import Home from './components/Home';
+import GuestRoute from './components/GuestRoute';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
 import PostFeed from './components/PostFeed';
+import ProtectedRoute from './components/ProtectedRoute';
 import Register from './components/Register';
 import SinglePost from './components/SinglePost';
 import WritePost from './components/WritePost';
 
-//Pages share a navbar and supply their own main element
+//Share one navbar whilst each page supplies its own main element
 const Page = function Page() {
   return (
     <>
@@ -18,7 +20,7 @@ const Page = function Page() {
   );
 };
 
-//Adapt the router parameter to "SinglePost's" existing prop interface
+//Pass the URL parameter into the existing post component
 const PostPage = function PostPage() {
   const { postId } = useParams();
   return <SinglePost key={postId} postId={postId} />;
@@ -39,17 +41,41 @@ const App = function App() {
       <Route element={<Page />}>
         <Route path="/" element={<Home />} />
         <Route path="/discover" element={<Discover />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+
+        <Route
+          path="/login"
+          element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
+        />
 
         <Route
           path="/write"
           element={
-            <main>
-              <WritePost />
-            </main>
+            <ProtectedRoute>
+              <main>
+                <WritePost />
+              </main>
+            </ProtectedRoute>
           }
         />
+
+        {/* Reading posts is public; commenting requires authentication. */}
+        <Route path="/posts/:postId" element={<PostPage />} />
+
+        {/* Preserve the singular URL introduced on main. */}
+        <Route path="/post/:postId" element={<PostPage />} />
 
         <Route
           path="*"
@@ -61,12 +87,6 @@ const App = function App() {
           }
         />
       </Route>
-
-      {/* SinglePost already supplies its navbar and main element. */}
-      <Route path="/posts/:postId" element={<PostPage />} />
-
-      {/* Preserve the singular URL introduced on main. */}
-      <Route path="/post/:postId" element={<PostPage />} />
     </Routes>
   );
 };
