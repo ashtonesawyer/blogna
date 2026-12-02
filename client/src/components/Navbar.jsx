@@ -7,6 +7,9 @@ Shared navigation.
 The single-post page supplies session details
 and a sign-in link pointing to its comment login form.
 */
+import { Link } from 'react-router';
+
+//Preserve session controls whilst using React Router for page navigation
 const Navbar = function Navbar({
   user = null,
   onSignOut,
@@ -16,18 +19,19 @@ const Navbar = function Navbar({
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
-        <a className="brand" href="/" aria-label="B'logna home">
+        <Link className="brand" to="/" aria-label="B'logna home">
           B'logna
-        </a>
+        </Link>
 
         <ul className="nav-links">
           <li>
-            <a href="/">Discover</a>
+            <Link to="/discover">Discover</Link>
           </li>
+
           <li>
-            <a className="blogna-button" href="/write">
+            <Link className="blogna-button" to="/write">
               Write a Post
-            </a>
+            </Link>
           </li>
 
           {user ? (
@@ -46,7 +50,12 @@ const Navbar = function Navbar({
             </>
           ) : (
             <li>
-              <a href={signInHref}>Sign in</a>
+              {/* Native anchors retain scrolling to the inline sign-in form. */}
+              {signInHref.startsWith('#') ? (
+                <a href={signInHref}>Sign in</a>
+              ) : (
+                <Link to={signInHref}>Sign in</Link>
+              )}
             </li>
           )}
         </ul>

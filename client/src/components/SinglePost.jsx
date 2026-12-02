@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import Navbar from './Navbar';
-import { formatDate, initials, requestJSON } from '../postUtils';
+import { formatDate, initials, requestJSON } from '../utils';
 import './SinglePost.css';
 
 //Use the login API that already exists in the repo.
@@ -185,7 +186,7 @@ const SinglePost = function SinglePost({ postId }) {
       <>
         <Navbar />
         <main className="single-post">
-          <a href="/">← All stories</a>
+          <Link to="/discover">← All stories</Link>
           <h1>Unable to open this story</h1>
           <p role="alert">{page.error}</p>
         </main>
@@ -206,9 +207,9 @@ const SinglePost = function SinglePost({ postId }) {
       />
 
       <main className="single-post">
-        <a className="all-stories" href="/">
+        <Link className="all-stories" to="/discover">
           ← All stories
-        </a>
+        </Link>
 
         <article aria-labelledby="single-post-title">
           <header>

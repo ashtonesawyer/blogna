@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 const PostPreview = function PostPreview({ id, author, date, title, description }) {
   return (
     <article className="post-card">
@@ -5,9 +7,7 @@ const PostPreview = function PostPreview({ id, author, date, title, description 
       <p>{date}</p>
       <h3>{title}</h3>
       <p>{description}</p>
-
-      {/* Open the full article using its database ID. */}
-      <a href={`/posts/${id}`}>Read post →</a>
+      <Link to={`/posts/${id}`}>Read post →</Link>
     </article>
   );
 };

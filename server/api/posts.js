@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import db from '../db.js';
 import authJWT from '../middleware/authJWT.js';
+import { param } from 'express-validator';
+import validate from '../middleware/validator.js';
 
 const router = new Router();
 
@@ -23,12 +25,21 @@ const commentQuery = function commentQuery() {
  * Validate :id parameters before running their route handlers.
  * The existing database uses positive PostgreSQL integer IDs.
  */
-router.param('id', (req, res, next, value) => {
-  if (!/^[1-9]\d*$/.test(value) || Number(value) > 2_147_483_647) {
-    return res.status(400).json({ msg: 'Invalid post ID.' });
-  }
+// Validate IDs using the project's shared validation response format.
+router.param('id', async (req, res, next) => {
+  try {
+    await param('id')
+      .matches(/^[1-9]\d*$/)
+      .withMessage('Invalid post ID.')
+      .bail()
+      .isInt({ min: 1, max: 2_147_483_647 })
+      .withMessage('Invalid post ID.')
+      .run(req);
 
-  return next();
+    return validate(req, res, next);
+  } catch (error) {
+    return next(error);
+  }
 });
 
 // Return homepage summaries, with the newest posts first.
@@ -78,8 +89,45 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
+/*
 router.post('/', (req, res) => {
   return res.json({ msg: 'todo: create a post' });
+});
+*/
+//Save a post using the author from the verified session cookie.
+router.post('/', authJWT, async (req, res, next) => {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+
+  //Match the existing posts.title column's 255-character limit.
+  if (!title || title.length > 255 || !content) {
+    return res.status(400).json({
+      msg: 'Enter a title between 1 and 255 characters and nonempty post content.',
+    });
+  }
+
+  try {
+    const user = await db('users').where('id', Number(req.user.sub)).first('id');
+
+    if (!user) {
+      return res.status(401).json({ msg: 'Please sign in again.' });
+    }
+
+    //The authenticated session determines authorship.
+    //Ignore any author ID supplied by the browser.
+    const [post] = await db('posts')
+      .insert({
+        title,
+        content,
+        //eslint-disable-next-line camelcase
+        author_id: user.id,
+      })
+      .returning('id');
+
+    return res.status(201).json({ post });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 router.delete('/:id', (req, res) => {
