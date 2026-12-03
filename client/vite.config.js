@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Forward API requests to the Express development server.
+    //Forward frontend API requests to the Express development server
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:3001',

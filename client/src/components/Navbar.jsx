@@ -1,19 +1,8 @@
-/*
-Provide the B'logna branding in addition to classes needed for 
-horizontal naviagation. 
----
-UPDATE:
-Shared navigation. 
-The single-post page supplies session details
-and a sign-in link pointing to its comment login form.
-*/
-import { Link } from 'react-router';
-
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import useAuth from '../context/useAuth';
 
-//Every page reads its session from the shared authentication provider
+//Read the same authentication state used by the other pages
 const Navbar = function Navbar() {
   const { user, loading, logout } = useAuth();
   const location = useLocation();
@@ -57,6 +46,7 @@ const Navbar = function Navbar() {
 
           {!loading && !user && (
             <li>
+              {/* Remember which page the reader was visiting. */}
               <Link to="/login" state={{ from: location.pathname }}>
                 Sign in
               </Link>
@@ -66,6 +56,7 @@ const Navbar = function Navbar() {
           {!loading && user && (
             <>
               <li className="nav-user">{user.fullname || user.email || 'Community member'}</li>
+
               <li>
                 <button
                   type="button"

@@ -1,7 +1,7 @@
 import { Link, Outlet, Route, Routes, useParams } from 'react-router';
 import './App.css';
-import Home from './components/Home';
 import GuestRoute from './components/GuestRoute';
+import Home from './components/Home';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
 import PostFeed from './components/PostFeed';
@@ -10,7 +10,7 @@ import Register from './components/Register';
 import SinglePost from './components/SinglePost';
 import WritePost from './components/WritePost';
 
-//Share one navbar whilst each page supplies its own main element
+//Display one shared navbar above the current page
 const Page = function Page() {
   return (
     <>
@@ -20,9 +20,11 @@ const Page = function Page() {
   );
 };
 
-//Pass the URL parameter into the existing post component
+//Pass the URL parameter to the existing single-post component
 const PostPage = function PostPage() {
   const { postId } = useParams();
+
+  //Reset the viewer's local state when navigating to another post
   return <SinglePost key={postId} postId={postId} />;
 };
 
@@ -71,10 +73,10 @@ const App = function App() {
           }
         />
 
-        {/* Reading posts is public; commenting requires authentication. */}
+        {/* Reading posts is public; submitting comments requires sign-in. */}
         <Route path="/posts/:postId" element={<PostPage />} />
 
-        {/* Preserve the singular URL introduced on main. */}
+        {/* Support the singular URL already introduced on main. */}
         <Route path="/post/:postId" element={<PostPage />} />
 
         <Route

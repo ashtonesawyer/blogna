@@ -15,6 +15,7 @@ const Home = function Home() {
         </div>
 
         <div className="content">
+          {/* Show two previews here; Discover displays the complete feed. */}
           <PostFeed limit={2} />
           <Sidebar />
         </div>
