@@ -24,6 +24,7 @@ export const getReturnPath = function getReturnPath(candidate) {
   }
 };
 
+//The current requestJSON() returns parsed JSON even when the server responds with a 401 or 500
 export const requestJSON = async function requestJSON(url, options = {}) {
   const response = await fetch(url, {
     ...options,
@@ -36,12 +37,18 @@ export const requestJSON = async function requestJSON(url, options = {}) {
   });
 
   let data;
-  //REPLACED try/catch for shared authentication handling to recognize a 401 even
-  //when the response body is parsed
+
   try {
     data = await response.json();
   } catch {
     const error = new Error('Could not read the server response. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  if (!response.ok) {
+    const error = new Error(data?.msg || data?.errors?.[0]?.message || 'The request failed.');
+
     error.status = response.status;
     throw error;
   }

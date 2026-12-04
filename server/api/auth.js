@@ -79,15 +79,10 @@ router.post('/logout', (req, res) => {
   return res.status(200).json({ msg: 'successfully logged out' });
 });
 
-router.get('/me', authJWT, async (req, res) => {
-  const uid = Number(req.user.sub);
-  const user = await db('users').select('id', 'email', 'fullname').where('id', uid).first();
-
-  if (!user) {
-    return res.status(404).json({ msg: 'user not found' });
-  }
-
-  return res.status(200).json({ user });
+//UPDATED /me handler so "middleware" now retrives the account, so /me returns
+//result directly
+router.get('/me', authJWT, (req, res) => {
+  return res.status(200).json({ user: req.account });
 });
 
 export default router;

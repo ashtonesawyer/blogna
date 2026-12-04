@@ -69,7 +69,7 @@ const App = function App() {
         />
 
         {/* Reading posts is public; submitting comments requires sign-in. */}
-        <Route path="/posts/:postId" element={<PostPage />} />
+        <Route path="/post/:postId" element={<PostPage />} />
 
         <Route
           path="*"

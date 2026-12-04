@@ -1,15 +1,20 @@
 import { Router } from 'express';
+import { matchedData, param } from 'express-validator';
 import db from '../db.js';
 import authJWT from '../middleware/authJWT.js';
-import { param } from 'express-validator';
 import validate from '../middleware/validator.js';
+import { createPostRules } from '../middleware/postsRules.js';
+import { createRules as createCommentRules } from '../middleware/commentsRules.js';
 
 const router = new Router();
 
 /*
- * Build the shared query for comment records and their public author details.
- * SQL aliases provide camelCase property names for the React components.
- */
+Build the shared query for comment records and their public author details.
+SQL aliases provide camelCase property names for the React components.
+
+Return comment records with the public authors details.
+*/
+
 const commentQuery = function commentQuery() {
   return db('comments')
     .join('users', 'comments.author_id', 'users.id')
@@ -22,10 +27,11 @@ const commentQuery = function commentQuery() {
 };
 
 /*
- * Validate :id parameters before running their route handlers.
- * The existing database uses positive PostgreSQL integer IDs.
- */
-// Validate IDs using the project's shared validation response format.
+Validate :id parameters before running their route handlers.
+The existing database uses positive PostgreSQL integer IDs.
+
+Validate IDs using the project's shared validation response format.
+*/
 router.param('id', async (req, res, next) => {
   try {
     await param('id')
@@ -52,7 +58,6 @@ router.get('/', async (req, res, next) => {
         'posts.title',
         'posts.created_at as createdAt',
         'users.fullname as authorName',
-        // Return a short excerpt for the homepage cards.
         db.raw('left(??, ?) as ??', ['posts.content', 160, 'excerpt']),
       )
       .orderBy('posts.created_at', 'desc')
@@ -89,38 +94,19 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-/*
-router.post('/', (req, res) => {
-  return res.json({ msg: 'todo: create a post' });
-});
-*/
 //Save a post using the author from the verified session cookie.
-router.post('/', authJWT, async (req, res, next) => {
-  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
-  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
-
-  //Match the existing posts.title column's 255-character limit.
-  if (!title || title.length > 255 || !content) {
-    return res.status(400).json({
-      msg: 'Enter a title between 1 and 255 characters and nonempty post content.',
-    });
-  }
+//Authenticate, validate, and then save the post.
+router.post('/', authJWT, createPostRules, validate, async (req, res, next) => {
+  const { title, content } = matchedData(req, { locations: ['body'] });
 
   try {
-    const user = await db('users').where('id', Number(req.user.sub)).first('id');
-
-    if (!user) {
-      return res.status(401).json({ msg: 'Please sign in again.' });
-    }
-
-    //The authenticated session determines authorship.
-    //Ignore any author ID supplied by the browser.
     const [post] = await db('posts')
       .insert({
         title,
         content,
+        //The authenticated account determines authorship.
         //eslint-disable-next-line camelcase
-        author_id: user.id,
+        author_id: req.account.id,
       })
       .returning('id');
 
@@ -140,7 +126,7 @@ router.patch('/:id', (req, res) => {
 
 // ---- Comments ----
 
-// Return this post's comments in chronological order.
+//Return comments in chronological order
 router.get('/:id/comments', async (req, res, next) => {
   try {
     const post = await db('posts').where('id', Number(req.params.id)).first('id');
@@ -164,15 +150,8 @@ router.get('/:id/comments', async (req, res, next) => {
  * Require the existing JWT session before accepting a comment.
  * The authenticated user determines the author of the saved record.
  */
-router.post('/:id/comments', authJWT, async (req, res, next) => {
-  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
-
-  // Match the existing VARCHAR(255) comments.content column.
-  if (!content || content.length > 255) {
-    return res.status(400).json({
-      msg: 'Write a comment between 1 and 255 characters.',
-    });
-  }
+router.post('/:id/comments', authJWT, createCommentRules, validate, async (req, res, next) => {
+  const { content } = matchedData(req, { locations: ['body'] });
 
   try {
     const post = await db('posts').where('id', Number(req.params.id)).first('id');
@@ -181,25 +160,17 @@ router.post('/:id/comments', authJWT, async (req, res, next) => {
       return res.status(404).json({ msg: 'Post not found.' });
     }
 
-    // Use the verified token subject, rather than accepting an author ID.
-    const user = await db('users').where('id', Number(req.user.sub)).first('id');
-
-    if (!user) {
-      return res.status(401).json({ msg: 'Please sign in again.' });
-    }
-
     const [created] = await db('comments')
       .insert({
         content,
-        // Database column names follow the existing migration.
         // eslint-disable-next-line camelcase
-        author_id: user.id,
+        author_id: req.account.id,
         // eslint-disable-next-line camelcase
         post_id: post.id,
       })
       .returning('id');
 
-    // Include author details so React can display the new comment immediately.
+    // Include author details so the client can display the saved comment.
     const comment = await commentQuery().where('comments.id', created.id).first();
 
     return res.status(201).json({ comment });
