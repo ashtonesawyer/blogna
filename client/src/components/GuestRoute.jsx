@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router';
+import { getReturnPath } from '../utils';
 import useAuth from '../context/useAuth';
 
 // prevent authenticated users from accessing guest pages
@@ -18,9 +19,9 @@ const GuestRoute = function GuestRoute({ children }) {
   }
 
   // Return authenticated readers to their requested page.
-  if (user) {
-    return <Navigate to={location.state?.from || '/'} replace />;
-  }
+if (user) {
+  return <Navigate to={getReturnPath(location.state?.from)} replace />;
+}
 
   // display guest page when not authenticated
   return children;

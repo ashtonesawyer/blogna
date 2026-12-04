@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+//Add import once
+import { getReturnPath } from '../utils';
 import useAuth from '../context/useAuth';
 
 //Read the same authentication state used by the other pages
@@ -43,11 +45,11 @@ const Navbar = function Navbar() {
               Write a Post
             </Link>
           </li>
-
+        
           {!loading && !user && (
             <li>
-              {/* Remember which page the reader was visiting. */}
-              <Link to="/login" state={{ from: location.pathname }}>
+              {/* Prevent navbar from remembering /login or /register as the page to return to. */}
+              <Link to='/login' state={{ from: getReturnPath(location.pathname) }}>
                 Sign in
               </Link>
             </li>

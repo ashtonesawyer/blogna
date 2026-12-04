@@ -4,7 +4,8 @@ import GuestRoute from './components/GuestRoute';
 import Home from './components/Home';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
-import PostFeed from './components/PostFeed';
+import Discover from './components/Discover';
+//import PostFeed from './components/PostFeed';
 import ProtectedRoute from './components/ProtectedRoute';
 import Register from './components/Register';
 import SinglePost from './components/SinglePost';
@@ -28,14 +29,8 @@ const PostPage = function PostPage() {
   return <SinglePost key={postId} postId={postId} />;
 };
 
-const Discover = function Discover() {
-  return (
-    <main>
-      <h1 className="my-4">Discover stories</h1>
-      <PostFeed />
-    </main>
-  );
-};
+//Has its' own componenet now
+//const Discover = function Discover() {
 
 const App = function App() {
   return (
@@ -75,9 +70,6 @@ const App = function App() {
 
         {/* Reading posts is public; submitting comments requires sign-in. */}
         <Route path="/posts/:postId" element={<PostPage />} />
-
-        {/* Support the singular URL already introduced on main. */}
-        <Route path="/post/:postId" element={<PostPage />} />
 
         <Route
           path="*"

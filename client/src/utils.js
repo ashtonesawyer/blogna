@@ -2,6 +2,28 @@
 Shared helpers used by SinglePost and PostFeed.
 API requests use the existing session cookie through Vite's proxy.
  */
+
+//Return a local destination that DOES NOT lead back to the "guest-only page"
+export const getReturnPath = function getReturnPath(candidate) {
+  if (typeof candidate !== 'string' || !candidate.startsWith('/') || candidate.startsWith('//')) {
+    return '/';
+  }
+
+  try {
+    //Vase URL only parses the path, does NOT send a request
+    const target = new URL(candidate, 'https://blogna.invalid');
+    const pathname = decodeURIComponent(target.pathname).replace(/\/+$/, '').toLowerCase();
+
+    if (target.origin !== 'https://blogna.invalid' || ['/login', '/register'].includes(pathname)) {
+      return '/';
+    }
+
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return '/';
+  }
+};
+
 export const requestJSON = async function requestJSON(url, options = {}) {
   const response = await fetch(url, {
     ...options,
@@ -14,16 +36,12 @@ export const requestJSON = async function requestJSON(url, options = {}) {
   });
 
   let data;
-
+  //REPLACED try/catch for shared authentication handling to recognize a 401 even
+  //when the response body is parsed
   try {
     data = await response.json();
   } catch {
-    throw new Error('Could not read the server response. Please try again.');
-  }
-
-  if (!response.ok) {
-    const error = new Error(data?.msg || data?.errors?.[0]?.message || 'The request failed.');
-
+    const error = new Error('Could not read the server response. Please try again.');
     error.status = response.status;
     throw error;
   }
