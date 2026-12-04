@@ -1,17 +1,42 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AuthContext from './AuthContext';
+import { requestJSON } from '../utils';
 
 // main function for managing authentication
 const AuthProvider = function AuthProvider({ children }) {
   // store current user and authentication loading state
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  // store message when session expires
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  // keep track of whether user was authenticated
   const wasAuthenticated = useRef(false);
+
+  //Clear the shared session when a protected request reports a 401
+  const expireSession = useCallback(() => {
+    if (wasAuthenticated.current) {
+      setSessionExpired(true);
+    }
+
+    wasAuthenticated.current = false;
+    setUser(null);
+  }, []);
+
+  // keep track of whether user was authenticated
+  //Share session-expiration handling across the API requests
+  const requestWithSession = useCallback(
+    async (url, options) => {
+      try {
+        return await requestJSON(url, options);
+      } catch (error) {
+        if (error.status === 401) {
+          expireSession();
+        }
+
+        throw error;
+      }
+    },
+    [expireSession],
+  );
 
   // retrieve authenticated user when app loads
   useEffect(() => {
@@ -24,7 +49,6 @@ const AuthProvider = function AuthProvider({ children }) {
           cache: 'no-store',
         });
 
-        // update authenticated user
         if (response.ok) {
           const data = await response.json();
 
@@ -33,17 +57,10 @@ const AuthProvider = function AuthProvider({ children }) {
             wasAuthenticated.current = true;
           }
         } else if (response.status === 401 && active) {
-          // check if previosuly authenticated session has ended
-          if (wasAuthenticated.current) {
-            setSessionExpired(true);
-          }
-
-          // clear user if session is invalid or expired
-          wasAuthenticated.current = false;
-          setUser(null);
+          expireSession();
         }
-      } catch (err) {
-        console.error('Unable to retrieve authenticated user:', err);
+      } catch (error) {
+        console.error('Unable to retrieve authenticated user:', error);
       } finally {
         if (active) {
           setLoading(false);
@@ -62,7 +79,7 @@ const AuthProvider = function AuthProvider({ children }) {
       active = false;
       clearInterval(interval);
     };
-  }, []);
+  }, [expireSession]);
 
   // authenticate user through backend
   const login = async function login(email, password) {
@@ -122,7 +139,9 @@ const AuthProvider = function AuthProvider({ children }) {
 
   // provide authentication info to components
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, sessionExpired }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, logout, sessionExpired, requestWithSession }}
+    >
       {children}
     </AuthContext.Provider>
   );

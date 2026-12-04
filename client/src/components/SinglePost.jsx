@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import useAuth from '../context/useAuth';
 import { formatDate, initials, requestJSON } from '../utils';
+import { isCommentResponse, isCommentsResponse, isPostResponse } from '../postData';
 import './SinglePost.css';
 
 //Use the shared provider so every page sees the same signed-in user
@@ -67,7 +68,7 @@ const CommentSignIn = function CommentSignIn({ onSignedIn }) {
 };
 
 const SinglePost = function SinglePost({ postId }) {
-  const { user, loading: checkingAuth, logout } = useAuth();
+  const { user, loading: checkingAuth, requestWithSession } = useAuth();
 
   const [page, setPage] = useState({
     status: 'loading',
@@ -77,7 +78,7 @@ const SinglePost = function SinglePost({ postId }) {
   });
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  const [requiresSignIn, setRequiresSignIn] = useState(false);
+  //const [requiresSignIn, setRequiresSignIn] = useState(false);
   const [feedback, setFeedback] = useState({ error: '', success: '' });
 
   useEffect(() => {
@@ -85,7 +86,7 @@ const SinglePost = function SinglePost({ postId }) {
     const options = { signal: controller.signal };
 
     const load = async function load() {
-      //Failed comments request should still allow the article to be read
+      // A failed comments request should still allow the article to be read.
       const [postResult, commentsResult] = await Promise.allSettled([
         requestJSON(`/api/posts/${postId}`, options),
         requestJSON(`/api/posts/${postId}/comments`, options),
@@ -98,11 +99,29 @@ const SinglePost = function SinglePost({ postId }) {
         return;
       }
 
+      if (!isPostResponse(postResult.value)) {
+        setPage({
+          status: 'error',
+          error: 'The server returned an unexpected story response.',
+        });
+        return;
+      }
+
+      const validComments =
+        commentsResult.status === 'fulfilled' && isCommentsResponse(commentsResult.value);
+      let commentsError = '';
+
+      if (commentsResult.status === 'rejected') {
+        commentsError = commentsResult.reason.message;
+      } else if (!validComments) {
+        commentsError = 'The server returned an unexpected comments response.';
+      }
+
       setPage({
         status: 'ready',
         post: postResult.value.post,
-        comments: commentsResult.status === 'fulfilled' ? commentsResult.value.comments : [],
-        commentsError: commentsResult.status === 'rejected' ? commentsResult.reason.message : '',
+        comments: validComments ? commentsResult.value.comments : [],
+        commentsError,
       });
     };
 
@@ -114,12 +133,15 @@ const SinglePost = function SinglePost({ postId }) {
   const handleComment = async function handleComment(event) {
     event.preventDefault();
 
-    if (sending || checkingAuth || !user || requiresSignIn || page.commentsError) return;
+    if (sending || checkingAuth || !user || page.commentsError) return;
 
     const content = draft.trim();
 
     if (!content || content.length > 255) {
-      setFeedback({ error: 'Write a comment between 1 and 255 characters.', success: '' });
+      setFeedback({
+        error: 'Write a comment between 1 and 255 characters.',
+        success: '',
+      });
       return;
     }
 
@@ -127,32 +149,32 @@ const SinglePost = function SinglePost({ postId }) {
     setFeedback({ error: '', success: '' });
 
     try {
-      const { comment } = await requestJSON(`/api/posts/${postId}/comments`, {
+      const data = await requestWithSession(`/api/posts/${postId}/comments`, {
         method: 'POST',
         body: JSON.stringify({ content }),
       });
 
-      //Display the saved record before clearing the draft
+      if (!isCommentResponse(data)) {
+        throw new Error(
+          'We could not display the saved comment. Reload to check whether it was saved.',
+        );
+      }
+
+      // Display the server-confirmed record before clearing the draft.
       setPage((previous) => ({
         ...previous,
-        comments: [...previous.comments, comment],
+        comments: [...previous.comments, data.comment],
       }));
 
       setDraft('');
       setFeedback({ error: '', success: 'Your comment was posted.' });
     } catch (failure) {
       if (failure.status === 401) {
-        setRequiresSignIn(true);
+        // AuthProvider has already cleared the expired session.
         setFeedback({
           error: 'Please sign in again. Your comment draft has been kept.',
           success: '',
         });
-
-        try {
-          await logout();
-        } catch {
-          //KEEP the sign-in prompt available if logout cannot reach the server
-        }
       } else {
         setFeedback({ error: failure.message, success: '' });
       }
@@ -256,10 +278,9 @@ const SinglePost = function SinglePost({ postId }) {
 
         {checkingAuth && <p role="status">Checking sign-in…</p>}
 
-        {!checkingAuth && (!user || requiresSignIn) && (
+        {!checkingAuth && !user && (
           <CommentSignIn
             onSignedIn={() => {
-              setRequiresSignIn(false);
               setFeedback({ error: '', success: 'You have signed in.' });
             }}
           />
@@ -274,7 +295,7 @@ const SinglePost = function SinglePost({ postId }) {
             rows={4}
             maxLength={255}
             required
-            disabled={checkingAuth || !user || requiresSignIn || sending || Boolean(commentsError)}
+            disabled={checkingAuth || !user || sending || Boolean(commentsError)}
             aria-describedby="comment-limit"
             placeholder="Add to the conversation…"
           />
@@ -284,14 +305,7 @@ const SinglePost = function SinglePost({ postId }) {
             <button
               className="blogna-button"
               type="submit"
-              disabled={
-                checkingAuth ||
-                !user ||
-                requiresSignIn ||
-                sending ||
-                !draft.trim() ||
-                Boolean(commentsError)
-              }
+              disabled={checkingAuth || !user || sending || !draft.trim() || Boolean(commentsError)}
             >
               {sending ? 'Posting…' : 'Post comment'}
             </button>

@@ -45,11 +45,11 @@ const Navbar = function Navbar() {
               Write a Post
             </Link>
           </li>
-        
+
           {!loading && !user && (
             <li>
               {/* Prevent navbar from remembering /login or /register as the page to return to. */}
-              <Link to='/login' state={{ from: getReturnPath(location.pathname) }}>
+              <Link to="/login" state={{ from: getReturnPath(location.pathname) }}>
                 Sign in
               </Link>
             </li>
