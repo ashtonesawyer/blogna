@@ -1,26 +1,44 @@
-import { Routes, Route } from 'react-router';
+import { Link, Outlet, Route, Routes, useParams } from 'react-router';
 import './App.css';
-
-import Navbar from './components/Navbar';
-import Home from './components/Home';
-import WritePost from './components/WritePost';
-import Login from './components/Login';
-import Register from './components/Register';
-import ProtectedRoute from './components/ProtectedRoute';
 import GuestRoute from './components/GuestRoute';
+import Home from './components/Home';
+import Login from './components/Login';
+import Navbar from './components/Navbar';
+import Discover from './components/Discover';
+//import PostFeed from './components/PostFeed';
+import ProtectedRoute from './components/ProtectedRoute';
+import Register from './components/Register';
+import SinglePost from './components/SinglePost';
+import WritePost from './components/WritePost';
 
-// main application for handling page navigation
-const App = function App() {
+//Display one shared navbar above the current page
+const Page = function Page() {
   return (
     <>
-      {/* display navbar on every page */}
       <Navbar />
+      <Outlet />
+    </>
+  );
+};
 
-      {/* display the correct page based on URL */}
-      <Routes>
+//Pass the URL parameter to the existing single-post component
+const PostPage = function PostPage() {
+  const { postId } = useParams();
+
+  //Reset the viewer's local state when navigating to another post
+  return <SinglePost key={postId} postId={postId} />;
+};
+
+//Has its' own componenet now
+//const Discover = function Discover() {
+
+const App = function App() {
+  return (
+    <Routes>
+      <Route element={<Page />}>
         <Route path="/" element={<Home />} />
+        <Route path="/discover" element={<Discover />} />
 
-        {/* prevent authenticated users from accessing login/registering */}
         <Route
           path="/login"
           element={
@@ -39,19 +57,31 @@ const App = function App() {
           }
         />
 
-        {/* require authentication to write post */}
         <Route
           path="/write"
           element={
             <ProtectedRoute>
-              <WritePost />
+              <main>
+                <WritePost />
+              </main>
             </ProtectedRoute>
           }
         />
-        {/* placeholder until singlepost is finished */}
-        <Route path="/post/:postId" element={<Home />} />
-      </Routes>
-    </>
+
+        {/* Reading posts is public; submitting comments requires sign-in. */}
+        <Route path="/post/:postId" element={<PostPage />} />
+
+        <Route
+          path="*"
+          element={
+            <main>
+              <h1 className="my-4">Page not found</h1>
+              <Link to="/">Return home</Link>
+            </main>
+          }
+        />
+      </Route>
+    </Routes>
   );
 };
 

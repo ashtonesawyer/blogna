@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
+import { getReturnPath } from '../utils';
 import useAuth from '../context/useAuth';
 
 // main function for logging into an account
@@ -42,7 +43,7 @@ const Login = function Login() {
       await login(email, password);
 
       // redirect user to requested page or homepage
-      navigate(location.state?.from || '/', { replace: true });
+      navigate(getReturnPath(location.state?.from), { replace: true });
     } catch (err) {
       // show authentication error
       setError(err.message || 'Unable to log in.');
