@@ -1,13 +1,11 @@
 import Hero from './Hero';
-import PostPreview from './PostPreview';
+import PostFeed from './PostFeed';
 import SearchBar from './SearchBar';
 import Sidebar from './Sidebar';
 
-// main page for displaying blog posts
 const Home = function Home() {
   return (
     <main>
-      {/* Hero is for prominent sections of page */}
       <Hero />
 
       <section id="stories">
@@ -17,21 +15,8 @@ const Home = function Home() {
         </div>
 
         <div className="content">
-          {/* temporary posts until backend is connected */}
-          <PostPreview
-            author="Ryan Gosling"
-            date="November 1, 2026"
-            title="Life may be a beach, but YOU are KENOUGH"
-            description="Ways to take your mind off heartbreak, and embrace beach..."
-          />
-
-          <PostPreview
-            author="Ryan Gosling"
-            date="November 1, 2026"
-            title="Life may be a beach, but YOU are KENOUGH"
-            description="Ways to take your mind off heartbreak, and embrace beach..."
-          />
-
+          {/* Show two previews here; Discover displays the complete feed. */}
+          <PostFeed limit={2} />
           <Sidebar />
         </div>
       </section>
