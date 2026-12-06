@@ -1,0 +1,19 @@
+name: Deploy Blogna
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: blogna-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on:
+      - self-hosted
+
+    steps:
+      - name: Deploy
+        run: /opt/blogna/scripts/deploy.sh

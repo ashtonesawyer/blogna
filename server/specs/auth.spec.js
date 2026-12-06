@@ -345,13 +345,31 @@ describe('POST /auth/logout', () => {
 
 describe('GET /auth/me', () => {
   beforeEach(() => {
-    mockVerifyJwt.mockReturnValue({ id: 1 });
+    mockVerifyJwt.mockReturnValue({ sub: '1' });
+
     mockFirst.mockResolvedValue({
       id: 1,
       email: 'alice@bob.com',
       fullname: 'Alice Bob',
     });
   });
+
+  //FIXED /app/auth/me -> /api/auth/me
+  //session-valid-toke -> session=valid-token
+  it.each([undefined, 1, 'not-an-id', '0', '-1', '1.0', '1e0', '2147483648'])(
+    'rejects an invalid token subject: %s',
+    async (sub) => {
+      mockVerifyJwt.mockReturnValue({ sub });
+
+      await request(app).get('/api/auth/me').set('Cookie', 'session=valid-token').expect(401);
+
+      //Confirm the middleware inspected the token before rejecting its subject
+      expect(mockVerifyJwt).toHaveBeenCalledTimes(1);
+
+      //Invalid subjects = rejected before querying the database
+      expect(mockFirst).not.toHaveBeenCalled();
+    },
+  );
 
   it('returns 401 if no session cookie exists', async () => {
     await request(app).get('/api/auth/me').expect(401);
@@ -402,7 +420,7 @@ describe('GET /auth/me', () => {
   it('returns 401 if user does not exist', async () => {
     mockFirst.mockResolvedValue(undefined);
 
-    await request(app).get('/api/auth/me').set('Cookie', 'session=valid-token').expect(404);
+    await request(app).get('/api/auth/me').set('Cookie', 'session=valid-token').expect(401);
   });
 
   it('does not return the password hash', async () => {
@@ -418,12 +436,37 @@ describe('GET /auth/me', () => {
       .set('Cookie', 'session=valid-token')
       .expect(200);
 
-    expect(res.body.password).toBeUndefined();
+    //Checks the nested user object where account fields will appear
+    expect(res.body.user).toBeDefined();
+    expect(res.body.user.passwd_hash).toBeUndefined();
   });
 
   it('returns 500 if database query fails', async () => {
     mockFirst.mockRejectedValue(new Error('Database error'));
 
     await request(app).get('/api/auth/me').set('Cookie', 'session=valid-token').expect(500);
+  });
+});
+
+describe('Deleted accounts with valid tokens', () => {
+  it.each([
+    ['get', '/api/auth/me'],
+    ['post', '/api/posts'],
+    ['post', '/api/posts/1/comments'],
+    ['patch', '/api/comments/1'],
+    ['delete', '/api/comments/1'],
+  ])('rejects %s %s before running its handler', async (method, path) => {
+    mockVerifyJwt.mockReturnValue({ sub: '1' });
+    mockFirst.mockResolvedValue(undefined);
+
+    const call = request(app)[method](path);
+
+    await call
+      .set('Cookie', 'session=valid-token')
+      .send({ title: 'Title', content: 'Content' })
+      .expect(401);
+
+    expect(mockFirst).toHaveBeenCalledTimes(1);
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 });

@@ -1,26 +1,24 @@
+/*
+Check field types before trimming and validating their contents.
+*/
 import { body, param } from 'express-validator';
 
-// validation rules for creating post
-export const postRules = [
+export const createPostRules = [
   body('title')
     .isString()
-    .withMessage('Title must be a string.')
+    .withMessage('Post title must be a string.')
     .bail()
     .trim()
-    .notEmpty()
-    .withMessage('Title is required')
-    .bail()
-    .isLength({ max: 255 })
-    .withMessage('Title must not exceed 255 characters'),
+    .isLength({ min: 1, max: 255 })
+    .withMessage('Enter a title between 1 and 255 characters.'),
 
   body('content')
     .isString()
-    .withMessage('Content must be a string')
+    .withMessage('Post content must be a string.')
     .bail()
     .trim()
     .notEmpty()
-    .withMessage('Content is required')
-    .bail(),
+    .withMessage('Post content is required.'),
 ];
 
 // validation rules for deleting post
