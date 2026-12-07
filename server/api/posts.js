@@ -3,7 +3,7 @@ import { matchedData, param } from 'express-validator';
 import db from '../db.js';
 import authJWT from '../middleware/authJWT.js';
 import validate from '../middleware/validator.js';
-import { createPostRules } from '../middleware/postsRules.js';
+import { createPostRules, patchRules } from '../middleware/postsRules.js';
 import { createRules as createCommentRules } from '../middleware/commentsRules.js';
 
 const router = new Router();
@@ -116,14 +116,88 @@ router.post('/', authJWT, createPostRules, validate, async (req, res, next) => {
   }
 });
 
-router.delete('/:id', (req, res) => {
-  return res.json({ msg: 'todo: delete one post by id' });
+// delete an existing post if the authenticated user owns it
+router.delete('/:id', authJWT, async (req, res, next) => {
+  const uid = req.account.id;
+  const id = Number(req.params.id);
+
+  try {
+    // check if post exists
+    const post = await db('posts').where({ id }).first();
+
+    if (!post) {
+      return res.status(404).json({ msg: 'Post not found.' });
+    }
+
+    // verify user owns the post
+    if (uid !== post.author_id) {
+      return res.status(403).json({ msg: 'You do not have access to this resource' });
+    }
+
+    // delete post
+    const [deleted] = await db('posts')
+      // eslint-disable-next-line camelcase
+      .where({ id, author_id: uid })
+      .del()
+      .returning('id');
+
+    if (!deleted) {
+      return res.status(404).json({ msg: 'Post not found.' });
+    }
+
+    return res.status(200).json({ id: deleted.id });
+  } catch (error) {
+    return next(error);
+  }
 });
 
-router.patch('/:id', (req, res) => {
-  return res.json({ msg: 'todo: edit one post by id' });
-});
+// edit an existing post if the authenticated user owns it
+router.patch('/:id', authJWT, patchRules, validate, async (req, res, next) => {
+  const uid = req.account.id;
+  const id = Number(req.params.id);
+  const { title, content } = matchedData(req, { locations: ['body'] });
 
+  try {
+    // check if post exists
+    const post = await db('posts').where({ id }).first();
+
+    if (!post) {
+      return res.status(404).json({ msg: 'Post not found.' });
+    }
+
+    // verify user owns post
+    if (uid !== post.author_id) {
+      return res.status(403).json({ msg: 'You do not have access to this resource' });
+    }
+
+    // store fields to be updated
+    const updates = {};
+
+    if (title !== undefined) {
+      updates.title = title;
+    }
+
+    if (content !== undefined) {
+      updates.content = content;
+    }
+
+    // update post and timestamp
+    const [updated] = await db('posts')
+      // eslint-disable-next-line camelcase
+      .where({ id, author_id: uid })
+      // eslint-disable-next-line camelcase
+      .update({ ...updates, updated_at: db.fn.now(0) })
+      .returning(['id', 'title', 'content']);
+
+    if (!updated) {
+      return res.status(404).json({ msg: 'Post not found.' });
+    }
+
+    return res.status(200).json({ post: updated });
+  } catch (error) {
+    return next(error);
+  }
+});
 // ---- Comments ----
 
 //Return comments in chronological order
