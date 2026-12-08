@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import express from 'express';
 import { matchedData } from 'express-validator';
 import request from 'supertest';
-import { createPostRules } from '../middleware/postsRules.js';
+import { createPostRules, patchRules } from '../middleware/postsRules.js';
 import { createRules as createCommentRules } from '../middleware/commentsRules.js';
 import validate from '../middleware/validator.js';
 
@@ -13,6 +13,12 @@ app.use(express.json());
 //Utilize validation middleware used by the real endpoints
 app.post('/posts', createPostRules, validate, (req, res) => {
   return res.json(matchedData(req, { locations: ['body'] }));
+});
+
+app.patch('/posts/:id', patchRules, validate, (req, res) => {
+  const { title, content } = matchedData(req, { locations: ['body'] });
+
+  return res.json({ title, content });
 });
 
 app.post('/comments', createCommentRules, validate, (req, res) => {
@@ -61,5 +67,62 @@ describe('Post and comment validation', () => {
       .expect(200);
 
     expect(response.body).toEqual({ content });
+  });
+});
+
+describe('Post update validation', () => {
+  it.each([
+    {},
+    { title: 123 },
+    { title: '   ' },
+    { title: 'a'.repeat(256) },
+    { content: 123 },
+    { content: '   ' },
+    { title: null },
+    { content: null },
+    // eslint-disable-next-line camelcase
+    { author_id: 2 },
+  ])('rejects invalid post update: %j', async (body) => {
+    await request(app).patch('/posts/1').send(body).expect(400);
+  });
+
+  it('accepts a title-only update', async () => {
+    const response = await request(app)
+      .patch('/posts/1')
+      .send({ title: '  New title  ' })
+      .expect(200);
+
+    expect(response.body).toEqual({ title: 'New title' });
+  });
+
+  it('accepts a content-only update', async () => {
+    const response = await request(app)
+      .patch('/posts/1')
+      .send({ content: '  New content  ' })
+      .expect(200);
+
+    expect(response.body).toEqual({ content: 'New content' });
+  });
+
+  it('accepts updating both fields', async () => {
+    const response = await request(app)
+      .patch('/posts/1')
+      .send({ title: 'New title', content: 'New content' })
+      .expect(200);
+
+    expect(response.body).toEqual({
+      title: 'New title',
+      content: 'New content',
+    });
+  });
+
+  it('excludes an unvalidated author ID from an update', async () => {
+    const response = await request(app)
+      .patch('/posts/1')
+      // eslint-disable-next-line camelcase
+      .send({ title: 'New title', author_id: 2 })
+      .expect(200);
+
+    expect(response.body).toEqual({ title: 'New title' });
   });
 });
