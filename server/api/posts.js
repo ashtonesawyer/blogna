@@ -142,7 +142,7 @@ router.delete('/:id', authJWT, async (req, res, next) => {
       .returning('id');
 
     if (!deleted) {
-      return res.status(404).json({ msg: 'Post not found.' });
+      return res.status(404).json({ msg: 'Unable to delete post.' });
     }
 
     return res.status(200).json({ id: deleted.id });
@@ -162,7 +162,7 @@ router.patch('/:id', authJWT, patchRules, validate, async (req, res, next) => {
     const post = await db('posts').where({ id }).first();
 
     if (!post) {
-      return res.status(404).json({ msg: 'Post not found.' });
+      return res.status(404).json({ msg: 'Unable to edit post.' });
     }
 
     // verify user owns post
