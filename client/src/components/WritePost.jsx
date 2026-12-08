@@ -15,8 +15,8 @@ export const EditPost = function EditPost() {
 
     const getPost = async function getPost() {
       try {
-        const data = await requestJSON(`/api/post/${id}`);
-        setPost(data);
+        const data = await requestJSON(`/api/posts/${id}`);
+        setPost(data.post);
       } catch (error) {
         console.error('Failed to fetch post:', error);
       }
