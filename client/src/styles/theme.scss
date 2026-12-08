@@ -42,14 +42,15 @@ $border-radius-lg: 12px;
 }
 
 .btn {
-    &:hover {
+  &:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
   }
 }
 
-:focus-visible, .btn:focus-visible {
+:focus-visible,
+.btn:focus-visible {
   outline: 3px solid #b55b36;
   outline-offset: 4px;
   box-shadow: none;

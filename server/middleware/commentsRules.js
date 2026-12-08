@@ -4,7 +4,6 @@ Comment creation/editing share the same content rules.
 
 import { body, param } from 'express-validator';
 
-//Match VARCHAR(255)
 export const createRules = [
   body('content')
     .isString()

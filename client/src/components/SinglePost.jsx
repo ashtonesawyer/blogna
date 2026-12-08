@@ -67,6 +67,62 @@ const CommentSignIn = function CommentSignIn({ onSignedIn }) {
   );
 };
 
+const CommentEditor = function CommentEditor({ comment, onCancel, onSaved }) {
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState(comment.content);
+
+  const { requestWithSession } = useAuth();
+
+  const handleEdit = async function handleEdit(event) {
+    event.preventDefault();
+    setSaving(true);
+
+    try {
+      const data = {
+        id: comment.id,
+        content: draft,
+      };
+      const edited = await requestWithSession(`/api/comments/${comment.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      });
+
+      onSaved(edited);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form className="comment-form" onSubmit={handleEdit} aria-busy={saving}>
+      <textarea
+        id="edit-comment-content"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        rows={4}
+        maxLength={255}
+        required
+        disabled={saving}
+        aria-describedby="comment-limit"
+      />
+      <div className="comment-form-footer">
+        <small id="comment-limit">{draft.length}/255 characters</small>
+
+        <div className="d-flex gap-2">
+          <button type="button" className="btn btn-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" type="submit">
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+};
+
 const CommentFeed = function CommentFeed({ postId }) {
   const { user, loading: checkingAuth, requestWithSession } = useAuth();
   const [page, setPage] = useState({
@@ -80,6 +136,8 @@ const CommentFeed = function CommentFeed({ postId }) {
     error: '',
     success: '',
   });
+
+  const [editId, setEditId] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -114,6 +172,32 @@ const CommentFeed = function CommentFeed({ postId }) {
 
     return () => controller.abort();
   }, [postId]);
+
+  const handleDelete = async function handleDelete(id) {
+    try {
+      const deleted = await requestWithSession(`/api/comments/${id}`, { method: 'DELETE' });
+
+      setPage((prev) => ({
+        ...prev,
+        comments: prev.comments.filter((c) => c.id !== deleted.id),
+        commentsError: '',
+      }));
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const handleSaved = function handleSaved(comment) {
+    setEditId(null);
+
+    setPage((prev) => ({
+      ...prev,
+      comments: prev.comments.map((c) =>
+        c.id === comment.id ? { ...c, content: comment.content } : c,
+      ),
+      commentsError: '',
+    }));
+  };
 
   const handleComment = async function handleComment(event) {
     event.preventDefault();
@@ -211,7 +295,7 @@ const CommentFeed = function CommentFeed({ postId }) {
                 </time>
               </div>
             </div>
-            {user && user.id === comment.authorId && (
+            {user && user.id === comment.authorId && editId !== comment.id && (
               <div className="dropdown">
                 <button
                   className="btn p-1"
@@ -227,12 +311,18 @@ const CommentFeed = function CommentFeed({ postId }) {
                 >
                   <div className="d-flex" style={{ width: 'fit-content' }}>
                     <li>
-                      <button className="btn btn-sm dropdown-item">
+                      <button
+                        className="btn btn-sm dropdown-item"
+                        onClick={() => setEditId(comment.id)}
+                      >
                         <i className="fa-regular fa-pen-to-square"></i>
                       </button>
                     </li>
                     <li>
-                      <button className="btn btn-sm dropdown-item text-danger">
+                      <button
+                        className="btn btn-sm dropdown-item text-danger"
+                        onClick={() => handleDelete(comment.id)}
+                      >
                         <i className="fa-solid fa-trash-can"></i>
                       </button>
                     </li>
@@ -241,8 +331,15 @@ const CommentFeed = function CommentFeed({ postId }) {
               </div>
             )}
           </div>
-
-          <p className="comment-content">{comment.content}</p>
+          {editId === comment.id ? (
+            <CommentEditor
+              comment={comment}
+              onCancel={() => setEditId(null)}
+              onSaved={handleSaved}
+            />
+          ) : (
+            <p className="comment-content">{comment.content}</p>
+          )}
         </article>
       ))}
 
@@ -302,7 +399,7 @@ const CommentFeed = function CommentFeed({ postId }) {
 
 const SinglePost = function SinglePost({ postId }) {
   const [page, setPage] = useState({ status: 'loading', post: null });
-  const { user } = useAuth();
+  const { user, requestWithSession } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -343,7 +440,7 @@ const SinglePost = function SinglePost({ postId }) {
 
   const deletePost = async function deletePost() {
     const { post } = page;
-    const deleted = await requestJSON(`/api/posts/${post.id}`, {
+    const deleted = await requestWithSession(`/api/posts/${post.id}`, {
       method: 'DELETE',
     });
     console.log(deleted);
