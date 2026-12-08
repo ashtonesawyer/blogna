@@ -1,25 +1,54 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation, useParams } from 'react-router';
+import { requestJSON } from '../utils.js';
+
+// wrapper to better handle context from Edit btn on SinglePost
+export const EditPost = function EditPost() {
+  const location = useLocation();
+  const { id } = useParams();
+
+  const [post, setPost] = useState(location.state?.post || null);
+
+  // get post from API if state doesn't work -- should basically never happen
+  useEffect(() => {
+    if (post) return;
+
+    const getPost = async function getPost() {
+      try {
+        const data = await requestJSON(`/api/posts/${id}`);
+        setPost(data.post);
+      } catch (error) {
+        console.error('Failed to fetch post:', error);
+      }
+    };
+
+    getPost();
+  }, [id, post]);
+
+  if (!post) return <p>Post not found.</p>;
+
+  return <WritePost post={post} />;
+};
 
 // main function for creating/editing post
 //    post: existing post info to edit, null for new
-//    onSave: func passed from parent to save post info (for future backend)
-const WritePost = function WritePost({ post = null, onSave }) {
+const WritePost = function WritePost({ post = null }) {
   // store title/content of post OR use existing info for editing
   const [title, setTitle] = useState(post?.title ?? '');
   const [content, setContent] = useState(post?.content ?? '');
   const [validated, setValidated] = useState(false);
 
-  // if editing, change format of page
+  const navigate = useNavigate();
+
   const isEditing = post !== null;
 
   // handle publishing or editing a post
-  const handlePublish = function handlePublish(e) {
+  const handlePublish = async function handlePublish(e) {
     // prevent page from refreshing when submitting form
     e.preventDefault();
 
     setValidated(true);
 
-    // ensure title/content are not empty
     if (title.trim() === '' || content.trim() === '') {
       return;
     }
@@ -30,10 +59,17 @@ const WritePost = function WritePost({ post = null, onSave }) {
       content: content.trim(),
     };
 
-    // pass the post information to the save function
-    if (onSave) {
-      onSave(postData);
+    let posted;
+    if (isEditing) {
+      posted = await requestJSON(`/api/posts/${post.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(postData),
+      });
+    } else {
+      posted = await requestJSON('/api/posts/', { method: 'POST', body: JSON.stringify(postData) });
     }
+
+    return navigate(`/post/${posted.post.id}`);
   };
 
   return (
