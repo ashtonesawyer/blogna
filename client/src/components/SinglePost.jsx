@@ -69,7 +69,6 @@ const CommentSignIn = function CommentSignIn({ onSignedIn }) {
 
 const CommentFeed = function CommentFeed({ postId }) {
   const { user, loading: checkingAuth, requestWithSession } = useAuth();
-
   const [page, setPage] = useState({
     comments: [],
     commentsError: '',
@@ -207,26 +206,41 @@ const CommentFeed = function CommentFeed({ postId }) {
               <div>
                 <strong>{comment.authorName || 'Community member'}</strong>
 
-                <time dateTime={comment.createdAt || undefined}>{formatDate(comment.createdAt)}</time>
+                <time dateTime={comment.createdAt || undefined}>
+                  {formatDate(comment.createdAt)}
+                </time>
               </div>
             </div>
-            <div className="dropdown">
-              <button className="btn p-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
-                <i className="fa-solid fa-ellipsis-vertical"></i>
-              </button>
-              <ul className="dropdown-menu dropdown-menu-end" style={{ width: "auto", minWidth: "0" }}>
-                <div className="d-flex" style={{width: "fit-content"}}>
-                  <li>
-                    <button className="btn btn-sm dropdown-item"><i className="fa-regular fa-pen-to-square"></i></button>
-                  </li>
-                  <li>
-                    <button className="btn btn-sm dropdown-item text-danger"><i className="fa-solid fa-trash-can"></i></button>
-                  </li>
-                </div>
-              </ul>
-            </div>
+            {user && user.id === comment.authorId && (
+              <div className="dropdown">
+                <button
+                  className="btn p-1"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  aria-label="More options"
+                >
+                  <i className="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+                <ul
+                  className="dropdown-menu dropdown-menu-end"
+                  style={{ width: 'auto', minWidth: '0' }}
+                >
+                  <div className="d-flex" style={{ width: 'fit-content' }}>
+                    <li>
+                      <button className="btn btn-sm dropdown-item">
+                        <i className="fa-regular fa-pen-to-square"></i>
+                      </button>
+                    </li>
+                    <li>
+                      <button className="btn btn-sm dropdown-item text-danger">
+                        <i className="fa-solid fa-trash-can"></i>
+                      </button>
+                    </li>
+                  </div>
+                </ul>
+              </div>
+            )}
           </div>
-          
 
           <p className="comment-content">{comment.content}</p>
         </article>

@@ -23,6 +23,7 @@ const commentQuery = function commentQuery() {
       'comments.content',
       'comments.created_at as createdAt',
       'users.fullname as authorName',
+      'users.id as authorId',
     );
 };
 
