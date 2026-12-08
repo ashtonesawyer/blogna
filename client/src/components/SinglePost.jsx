@@ -95,9 +95,7 @@ const CommentFeed = function CommentFeed({ postId }) {
 
       const result = commentsResult[0];
 
-      const validComments =
-        result.status === 'fulfilled' &&
-        isCommentsResponse(result.value);
+      const validComments = result.status === 'fulfilled' && isCommentsResponse(result.value);
 
       let commentsError = '';
 
@@ -137,17 +135,14 @@ const CommentFeed = function CommentFeed({ postId }) {
     setFeedback({ error: '', success: '' });
 
     try {
-      const data = await requestWithSession(
-        `/api/posts/${postId}/comments`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ content }),
-        }
-      );
+      const data = await requestWithSession(`/api/posts/${postId}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ content }),
+      });
 
       if (!isCommentResponse(data)) {
         throw new Error(
-          'We could not display the saved comment. Reload to check whether it was saved.'
+          'We could not display the saved comment. Reload to check whether it was saved.',
         );
       }
 
@@ -199,9 +194,7 @@ const CommentFeed = function CommentFeed({ postId }) {
         </p>
       )}
 
-      {!commentsError && comments.length === 0 && (
-        <p>Be the first to add a comment.</p>
-      )}
+      {!commentsError && comments.length === 0 && <p>Be the first to add a comment.</p>}
 
       {comments.map((comment) => (
         <article key={comment.id} className="reader-comment">
@@ -211,13 +204,9 @@ const CommentFeed = function CommentFeed({ postId }) {
             </span>
 
             <div>
-              <strong>
-                {comment.authorName || 'Community member'}
-              </strong>
+              <strong>{comment.authorName || 'Community member'}</strong>
 
-              <time dateTime={comment.createdAt || undefined}>
-                {formatDate(comment.createdAt)}
-              </time>
+              <time dateTime={comment.createdAt || undefined}>{formatDate(comment.createdAt)}</time>
             </div>
           </div>
 
@@ -248,11 +237,7 @@ const CommentFeed = function CommentFeed({ postId }) {
         />
       )}
 
-      <form
-        className="comment-form"
-        onSubmit={handleComment}
-        aria-busy={sending}
-      >
+      <form className="comment-form" onSubmit={handleComment} aria-busy={sending}>
         <label htmlFor="comment-content">Your comment</label>
 
         <textarea
@@ -262,31 +247,18 @@ const CommentFeed = function CommentFeed({ postId }) {
           rows={4}
           maxLength={255}
           required
-          disabled={
-            checkingAuth ||
-            !user ||
-            sending ||
-            Boolean(commentsError)
-          }
+          disabled={checkingAuth || !user || sending || Boolean(commentsError)}
           aria-describedby="comment-limit"
           placeholder="Add to the conversation…"
         />
 
         <div className="comment-form-footer">
-          <small id="comment-limit">
-            {draft.length}/255 characters
-          </small>
+          <small id="comment-limit">{draft.length}/255 characters</small>
 
           <button
             className="blogna-button"
             type="submit"
-            disabled={
-              checkingAuth ||
-              !user ||
-              sending ||
-              !draft.trim() ||
-              Boolean(commentsError)
-            }
+            disabled={checkingAuth || !user || sending || !draft.trim() || Boolean(commentsError)}
           >
             {sending ? 'Posting…' : 'Post comment'}
           </button>
@@ -309,9 +281,7 @@ const SinglePost = function SinglePost({ postId }) {
     const options = { signal: controller.signal };
 
     const load = async function load() {
-      const postResult = await Promise.allSettled([
-        requestJSON(`/api/posts/${postId}`, options),
-      ]);
+      const postResult = await Promise.allSettled([requestJSON(`/api/posts/${postId}`, options)]);
 
       if (controller.signal.aborted) return;
 
@@ -388,26 +358,17 @@ const SinglePost = function SinglePost({ postId }) {
 
               <div>
                 <strong>{authorName}</strong>
-                <time dateTime={post.createdAt || undefined}>
-                  {formatDate(post.createdAt)}
-                </time>
+                <time dateTime={post.createdAt || undefined}>{formatDate(post.createdAt)}</time>
               </div>
             </div>
 
             {user && user.id === post.authorId && (
               <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                <Link
-                  className="btn btn-secondary"
-                  to={`/write/${post.id}/edit`}
-                  state={{ post }}
-                >
+                <Link className="btn btn-secondary" to={`/write/${post.id}/edit`} state={{ post }}>
                   Edit Post
                 </Link>
 
-                <button
-                  className="btn btn-outline-danger"
-                  onClick={deletePost}
-                >
+                <button className="btn btn-outline-danger" onClick={deletePost}>
                   Delete
                 </button>
               </div>

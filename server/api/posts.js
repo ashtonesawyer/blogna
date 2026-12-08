@@ -80,7 +80,7 @@ router.get('/:id', async (req, res, next) => {
         'posts.content',
         'posts.created_at as createdAt',
         'users.fullname as authorName',
-        'users.id as authorId'
+        'users.id as authorId',
       )
       .where('posts.id', Number(req.params.id))
       .first();

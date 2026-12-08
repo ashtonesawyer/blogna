@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router';
-import {requestJSON } from '../utils.js';
+import { requestJSON } from '../utils.js';
 
 // wrapper to better handle context from Edit btn on SinglePost
 export const EditPost = function EditPost() {
@@ -18,8 +18,8 @@ export const EditPost = function EditPost() {
         const data = await requestJSON(`/api/post/${id}`);
         setPost(data);
       } catch (error) {
-        console.error("Failed to fetch post:", error);
-      } 
+        console.error('Failed to fetch post:', error);
+      }
     };
 
     getPost();
@@ -61,13 +61,15 @@ const WritePost = function WritePost({ post = null }) {
 
     let posted;
     if (isEditing) {
-      posted = await requestJSON(`/api/posts/${post.id}`, {method: 'PATCH', body: JSON.stringify(postData)});
+      posted = await requestJSON(`/api/posts/${post.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(postData),
+      });
     } else {
-      posted = await requestJSON('/api/posts/', {method: 'POST', body: JSON.stringify(postData)});
+      posted = await requestJSON('/api/posts/', { method: 'POST', body: JSON.stringify(postData) });
     }
-    
-    return navigate(`/post/${posted.post.id}`);
 
+    return navigate(`/post/${posted.post.id}`);
   };
 
   return (

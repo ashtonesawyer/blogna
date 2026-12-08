@@ -64,7 +64,7 @@ const App = function App() {
           }
         />
 
-        <Route 
+        <Route
           path="/write/:id/edit"
           element={
             <ProtectedRoute>
