@@ -1,19 +1,22 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import {requestJSON } from '../utils.js';
 
 // main function for creating/editing post
 //    post: existing post info to edit, null for new
-//    onSave: func passed from parent to save post info (for future backend)
-const WritePost = function WritePost({ post = null, onSave }) {
+const WritePost = function WritePost({ post = null }) {
   // store title/content of post OR use existing info for editing
   const [title, setTitle] = useState(post?.title ?? '');
   const [content, setContent] = useState(post?.content ?? '');
   const [validated, setValidated] = useState(false);
 
+  const navigate = useNavigate();
+
   // if editing, change format of page
   const isEditing = post !== null;
 
   // handle publishing or editing a post
-  const handlePublish = function handlePublish(e) {
+  const handlePublish = async function handlePublish(e) {
     // prevent page from refreshing when submitting form
     e.preventDefault();
 
@@ -30,10 +33,15 @@ const WritePost = function WritePost({ post = null, onSave }) {
       content: content.trim(),
     };
 
-    // pass the post information to the save function
-    if (onSave) {
-      onSave(postData);
+    let posted;
+    if (isEditing) {
+      posted = await requestJSON(`/api/posts/${post.id}`, {method: 'PATCH', body: JSON.stringify(postData)});
+    } else {
+      posted = await requestJSON('/api/posts/', {method: 'POST', body: JSON.stringify(postData)})
     }
+    
+    return navigate(`/post/${posted.post.id}`)
+
   };
 
   return (
