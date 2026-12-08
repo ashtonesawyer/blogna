@@ -1,7 +1,10 @@
 import { Link } from 'react-router';
+import useAuth from '../context/useAuth';
 
 /* Green writing inviation and registration section below */
 const Sidebar = function Sidebar() {
+  const { user } = useAuth();
+
   return (
     <aside id="sidebar" aria-label="Join the community">
       <section className="write-callout" aria-labelledby="write-title">
@@ -12,11 +15,13 @@ const Sidebar = function Sidebar() {
         </Link>
       </section>
 
-      <section className="signup-callout" aria-labelledby="signup-title">
-        <h3 id="signup-title">New here?</h3>
-        <Link to="/register">Create an account</Link>
-        <p>Sign in to publish and join the conversation.</p>
-      </section>
+      {!user && (
+        <section className="signup-callout" aria-labelledby="signup-title">
+          <h3 id="signup-title">New here?</h3>
+          <Link to="/register">Create an account</Link>
+          <p>Sign in to publish and join the conversation.</p>
+        </section>
+      )}
     </aside>
   );
 };
