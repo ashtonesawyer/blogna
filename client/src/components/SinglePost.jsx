@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import useAuth from '../context/useAuth';
 import { formatDate, initials, requestJSON } from '../utils';
 import { isCommentResponse, isCommentsResponse, isPostResponse } from '../postData';
@@ -269,12 +269,9 @@ const CommentFeed = function CommentFeed({ postId }) {
 };
 
 const SinglePost = function SinglePost({ postId }) {
+  const [page, setPage] = useState({ status: 'loading', post: null });
   const { user } = useAuth();
-
-  const [page, setPage] = useState({
-    status: 'loading',
-    post: null,
-  });
+  const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -317,8 +314,9 @@ const SinglePost = function SinglePost({ postId }) {
     const deleted = await requestJSON(`/api/posts/${post.id}`, {
       method: 'DELETE',
     });
-
     console.log(deleted);
+
+    return navigate('/discover');
   };
 
   if (page.status === 'loading') {
