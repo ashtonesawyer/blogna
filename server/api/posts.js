@@ -80,6 +80,7 @@ router.get('/:id', async (req, res, next) => {
         'posts.content',
         'posts.created_at as createdAt',
         'users.fullname as authorName',
+        'users.id as authorId'
       )
       .where('posts.id', Number(req.params.id))
       .first();
@@ -94,8 +95,8 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-//Save a post using the author from the verified session cookie.
-//Authenticate, validate, and then save the post.
+// Save a post using the author from the verified session cookie.
+// Authenticate, validate, and then save the post.
 router.post('/', authJWT, createPostRules, validate, async (req, res, next) => {
   const { title, content } = matchedData(req, { locations: ['body'] });
 
@@ -104,8 +105,7 @@ router.post('/', authJWT, createPostRules, validate, async (req, res, next) => {
       .insert({
         title,
         content,
-        //The authenticated account determines authorship.
-        //eslint-disable-next-line camelcase
+        // eslint-disable-next-line camelcase
         author_id: req.account.id,
       })
       .returning('id');
@@ -200,7 +200,7 @@ router.patch('/:id', authJWT, patchRules, validate, async (req, res, next) => {
 });
 // ---- Comments ----
 
-//Return comments in chronological order
+// Return comments in chronological order
 router.get('/:id/comments', async (req, res, next) => {
   try {
     const post = await db('posts').where('id', Number(req.params.id)).first('id');

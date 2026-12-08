@@ -1,16 +1,11 @@
-/*
-Shared helpers used by SinglePost and PostFeed.
-API requests use the existing session cookie through Vite's proxy.
- */
-
-//Return a local destination that DOES NOT lead back to the "guest-only page"
+// Return a local destination that DOES NOT lead back to the "guest-only page"
 export const getReturnPath = function getReturnPath(candidate) {
   if (typeof candidate !== 'string' || !candidate.startsWith('/') || candidate.startsWith('//')) {
     return '/';
   }
 
   try {
-    //Vase URL only parses the path, does NOT send a request
+    // Base URL only parses the path, does NOT send a request
     const target = new URL(candidate, 'https://blogna.invalid');
     const pathname = decodeURIComponent(target.pathname).replace(/\/+$/, '').toLowerCase();
 
@@ -24,7 +19,7 @@ export const getReturnPath = function getReturnPath(candidate) {
   }
 };
 
-//The current requestJSON() returns parsed JSON even when the server responds with a 401 or 500
+// The current requestJSON() returns parsed JSON even when the server responds with a 401 or 500
 export const requestJSON = async function requestJSON(url, options = {}) {
   const response = await fetch(url, {
     ...options,
@@ -56,7 +51,7 @@ export const requestJSON = async function requestJSON(url, options = {}) {
   return data;
 };
 
-//Display publication dates consistently across the feed & article page.
+// Display publication dates consistently across the feed & article page.
 export const formatDate = function formatDate(value) {
   const date = new Date(value);
 
@@ -71,7 +66,7 @@ export const formatDate = function formatDate(value) {
   });
 };
 
-//Generate initials for the circular author avatars from the mockup.
+// Generate initials for the circular author avatars from the mockup.
 export const initials = function initials(name = '') {
   return (
     name

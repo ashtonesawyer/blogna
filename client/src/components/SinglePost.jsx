@@ -5,7 +5,7 @@ import { formatDate, initials, requestJSON } from '../utils';
 import { isCommentResponse, isCommentsResponse, isPostResponse } from '../postData';
 import './SinglePost.css';
 
-//Use the shared provider so every page sees the same signed-in user
+// Use the shared provider so every page sees the same signed-in user
 const CommentSignIn = function CommentSignIn({ onSignedIn }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -78,7 +78,6 @@ const SinglePost = function SinglePost({ postId }) {
   });
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  //const [requiresSignIn, setRequiresSignIn] = useState(false);
   const [feedback, setFeedback] = useState({ error: '', success: '' });
 
   useEffect(() => {
@@ -129,6 +128,13 @@ const SinglePost = function SinglePost({ postId }) {
 
     return () => controller.abort();
   }, [postId]);
+
+  const deletePost = async function deletePost() {
+    const { post } = page;
+    const deleted = await requestJSON(`/api/posts/${post.id}`, {method: 'DELETE'});
+    
+    console.log(deleted);
+  }
 
   const handleComment = async function handleComment(event) {
     event.preventDefault();
@@ -212,16 +218,28 @@ const SinglePost = function SinglePost({ postId }) {
 
       <article aria-labelledby="single-post-title">
         <header>
-          <div className="post-meta">
-            <span className="post-avatar" aria-hidden="true">
-              {initials(authorName)}
-            </span>
+          <div className="d-flex align-items-center justify-content-between w-100">
+            <div className="post-meta">
+              <span className="post-avatar" aria-hidden="true">
+                {initials(authorName)}
+              </span>
 
-            <div>
-              <strong>{authorName}</strong>
-              <time dateTime={post.createdAt || undefined}>{formatDate(post.createdAt)}</time>
+              <div>
+                <strong>{authorName}</strong>
+                <time dateTime={post.createdAt || undefined}>
+                  {formatDate(post.createdAt)}
+                </time>
+              </div>
             </div>
+
+            {user && user.id === post.authorId && (
+              <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                <Link className="btn btn-secondary" to={`/write/${post.id}/edit`} state={{post}}>Edit Post</Link>
+                <button className="btn btn-outline-danger" onClick={deletePost}>Delete</button>
+              </div>
+            )}
           </div>
+          
 
           <h1 id="single-post-title">{post.title}</h1>
         </header>

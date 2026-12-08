@@ -7,7 +7,7 @@ const Sidebar = function Sidebar() {
       <section className="write-callout" aria-labelledby="write-title">
         <h3 id="write-title">A space for your voice.</h3>
         <p>Have a thought to share? Turn it into a post and start a conversation.</p>
-        <Link className="blogna-button" to="/write">
+        <Link className="blogna-button" to="/write/new">
           Start writing
         </Link>
       </section>

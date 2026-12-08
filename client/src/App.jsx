@@ -5,13 +5,12 @@ import Home from './components/Home';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
 import Discover from './components/Discover';
-//import PostFeed from './components/PostFeed';
 import ProtectedRoute from './components/ProtectedRoute';
 import Register from './components/Register';
 import SinglePost from './components/SinglePost';
-import WritePost from './components/WritePost';
+import WritePost, { EditPost } from './components/WritePost';
 
-//Display one shared navbar above the current page
+// Display one shared navbar above the current page
 const Page = function Page() {
   return (
     <>
@@ -21,16 +20,13 @@ const Page = function Page() {
   );
 };
 
-//Pass the URL parameter to the existing single-post component
+// Pass the URL parameter to the existing single-post component
 const PostPage = function PostPage() {
   const { postId } = useParams();
 
-  //Reset the viewer's local state when navigating to another post
+  // Reset the viewer's local state when navigating to another post
   return <SinglePost key={postId} postId={postId} />;
 };
-
-//Has its' own componenet now
-//const Discover = function Discover() {
 
 const App = function App() {
   return (
@@ -58,11 +54,22 @@ const App = function App() {
         />
 
         <Route
-          path="/write"
+          path="/write/new"
           element={
             <ProtectedRoute>
               <main>
                 <WritePost />
+              </main>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route 
+          path="/write/:id/edit"
+          element={
+            <ProtectedRoute>
+              <main>
+                <EditPost />
               </main>
             </ProtectedRoute>
           }

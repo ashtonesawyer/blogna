@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-//Add import once
 import { getReturnPath } from '../utils';
 import useAuth from '../context/useAuth';
 
-//Read the same authentication state used by the other pages
+// Read the same authentication state used by the other pages
 const Navbar = function Navbar() {
   const { user, loading, logout } = useAuth();
   const location = useLocation();
@@ -41,7 +40,7 @@ const Navbar = function Navbar() {
           </li>
 
           <li>
-            <Link className="blogna-button" to="/write">
+            <Link className="blogna-button" to="/write/new">
               Write a Post
             </Link>
           </li>

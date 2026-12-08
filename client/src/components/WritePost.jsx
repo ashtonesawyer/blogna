@@ -1,6 +1,34 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation, useParams } from 'react-router';
 import {requestJSON } from '../utils.js';
+
+// wrapper to better handle context from Edit btn on SinglePost
+export const EditPost = function EditPost() {
+  const location = useLocation();
+  const { id } = useParams();
+
+  const [post, setPost] = useState(location.state?.post || null);
+
+  // get post from API if state doesn't work -- should basically never happen
+  useEffect(() => {
+    if (post) return;
+
+    const getPost = async function getPost() {
+      try {
+        const data = await requestJSON(`/api/post/${id}`);
+        setPost(data);
+      } catch (error) {
+        console.error("Failed to fetch post:", error);
+      } 
+    };
+
+    getPost();
+  }, [id, post]);
+
+  if (!post) return <p>Post not found.</p>;
+
+  return <WritePost post={post} />;
+};
 
 // main function for creating/editing post
 //    post: existing post info to edit, null for new
@@ -12,7 +40,6 @@ const WritePost = function WritePost({ post = null }) {
 
   const navigate = useNavigate();
 
-  // if editing, change format of page
   const isEditing = post !== null;
 
   // handle publishing or editing a post
@@ -22,7 +49,6 @@ const WritePost = function WritePost({ post = null }) {
 
     setValidated(true);
 
-    // ensure title/content are not empty
     if (title.trim() === '' || content.trim() === '') {
       return;
     }
@@ -37,10 +63,10 @@ const WritePost = function WritePost({ post = null }) {
     if (isEditing) {
       posted = await requestJSON(`/api/posts/${post.id}`, {method: 'PATCH', body: JSON.stringify(postData)});
     } else {
-      posted = await requestJSON('/api/posts/', {method: 'POST', body: JSON.stringify(postData)})
+      posted = await requestJSON('/api/posts/', {method: 'POST', body: JSON.stringify(postData)});
     }
     
-    return navigate(`/post/${posted.post.id}`)
+    return navigate(`/post/${posted.post.id}`);
 
   };
 
