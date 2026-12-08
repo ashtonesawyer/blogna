@@ -1,5 +1,4 @@
 import { Link, Outlet, Route, Routes, useParams } from 'react-router';
-import './App.css';
 import GuestRoute from './components/GuestRoute';
 import Home from './components/Home';
 import Login from './components/Login';
@@ -9,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Register from './components/Register';
 import SinglePost from './components/SinglePost';
 import WritePost, { EditPost } from './components/WritePost';
+import './styles/App.css';
 
 // Display one shared navbar above the current page
 const Page = function Page() {

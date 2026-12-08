@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import useAuth from '../context/useAuth';
 import { formatDate, initials, requestJSON } from '../utils';
 import { isCommentResponse, isCommentsResponse, isPostResponse } from '../postData';
-import './SinglePost.css';
+import '../styles/SinglePost.css';
 
 // Use the shared provider so every page sees the same signed-in user
 const CommentSignIn = function CommentSignIn({ onSignedIn }) {

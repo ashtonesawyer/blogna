@@ -1,0 +1,56 @@
+// ==========================================
+// Blogna Theme - Design Variables
+// ==========================================
+
+// Brand colors
+$forest: #224e3c;
+$heading: #203b31;
+$muted: #667263;
+$sage: #e4eadc;
+
+// Backgrounds
+$page-bg: #f7f6ef;
+$surface: #fff;
+
+// Borders
+$border: #dce3d5;
+
+// ==========================================
+// Bootstrap Theme Overrides
+// ==========================================
+
+$primary: $forest;
+$secondary: $surface;
+
+$body-bg: $page-bg;
+$body-color: $heading;
+
+$input-bg: $surface;
+$dropdown-bg: $surface;
+
+$font-family-base: Arial, sans-serif;
+
+$border-color: $border;
+
+$border-radius: 8px;
+$border-radius-lg: 12px;
+
+@import 'bootstrap/scss/bootstrap';
+
+.btn-secondary {
+  --bs-btn-color: var(--forest);
+}
+
+.btn {
+    &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+}
+
+:focus-visible, .btn:focus-visible {
+  outline: 3px solid #b55b36;
+  outline-offset: 4px;
+  box-shadow: none;
+}
