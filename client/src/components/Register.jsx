@@ -52,7 +52,10 @@ const Register = function Register() {
 
       // check if registration was unsuccessful
       if (!response.ok) {
-        setError(data.msg || 'Unable to register user.');
+        //Display validation errors as well as general API errors
+        setError(
+          data?.errors?.[0]?.message || data?.msg || data?.error || 'Unable to register user.',
+        );
         return;
       }
 
