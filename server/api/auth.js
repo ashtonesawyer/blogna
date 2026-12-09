@@ -6,6 +6,7 @@ import * as dotenv from 'dotenv';
 import db from '../db.js';
 import validate from '../middleware/validator.js';
 import authJWT from '../middleware/authJWT.js';
+import { loginLimiter } from '../middleware/limiters.js';
 import { registerRules, loginRules } from '../middleware/authRules.js';
 
 const router = new Router();
@@ -35,7 +36,7 @@ router.post('/register', registerRules, validate, async (req, res) => {
   return res.status(201).json({ msg: 'user registered' });
 });
 
-router.post('/login', loginRules, validate, async (req, res) => {
+router.post('/login', loginLimiter, loginRules, validate, async (req, res) => {
   const { email, password } = matchedData(req);
 
   const user = await db('users').select('id', 'passwd_hash').where({ email }).first();

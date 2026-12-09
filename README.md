@@ -68,3 +68,18 @@ JWT_SECRET=<gen'd code>
 ```
 
 This is the code that will be used to sign the JWTs.
+
+## TRUST_PROXY
+
+If the API is behind a reverse proxy (Apache, Nginx, etc.) you will need to configure the server to
+trust it so that `express-rate-limit` can identify the original client's IP for rate limiting.
+
+Set TRUST_PROXY in your `.env` file to the appropriate value for your setup:
+
+```
+TRUST_PROXY=loopback
+```
+
+By default, this is set to false. You can also specify a proxy IP or subnet if your setup requires
+it. See the [Express documentation](https://expressjs.com/en/5x/guide/behind-proxies/) for more
+information.

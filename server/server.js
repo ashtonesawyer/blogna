@@ -1,13 +1,19 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import router from './api/api.js';
+import { limiter } from './middleware/limiters.js';
 
 const app = express();
+
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '127.0.0.1';
+const TRUST_PROXY = process.env.TRUST_PROXY || false; // false, loopback, {CIDR subnet}, etc.
+
+app.set('trust proxy', TRUST_PROXY);
 
 app.use(express.json());
 app.use(cookieParser());
+app.use(limiter);
 
 app.use('/api', router);
 
