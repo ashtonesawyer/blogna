@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation, useParams } from 'react-router';
+import { Link, useNavigate, useLocation, useParams } from 'react-router';
 import { requestJSON } from '../utils.js';
 
 // wrapper to better handle context from Edit btn on SinglePost
@@ -39,6 +39,9 @@ const WritePost = function WritePost({ post = null }) {
   const [validated, setValidated] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const prevPath = location.state?.from || '/'; // return to previous page or home
 
   const isEditing = post !== null;
 
@@ -73,55 +76,64 @@ const WritePost = function WritePost({ post = null }) {
   };
 
   return (
-    <div className="container mt-4">
-      <h2>{isEditing ? 'Edit Post' : 'Write a Post'}</h2>
-
+    <div className="container mt-4 w-80">
       <form noValidate onSubmit={handlePublish}>
-        {/* set title of post */}
-        <div className="mb-3">
-          <label htmlFor="postTitle" className="form-label">
-            Post Title
-          </label>
-
-          <input
-            type="text"
-            id="postTitle"
-            className={`form-control ${
-              validated && title.trim() !== '' ? 'is-valid' : ''
-            } ${validated && title.trim() === '' ? 'is-invalid' : ''}`}
-            placeholder="Enter your post title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            pattern=".*\S+.*"
-          />
-          <div className="invalid-feedback">Please enter a post title.</div>
+        <div className="d-flex justify-content-between">
+          <h2>{isEditing ? 'Edit Post' : 'Write a Post'}</h2>
+          <div className="d-flex gap-4">
+            <Link className="btn btn-secondary" to={prevPath}>
+              Cancel
+            </Link>
+            <button type="submit" className="btn btn-primary">
+              {isEditing ? 'Save Changes' : 'Publish Post'}
+            </button>
+          </div>
         </div>
 
-        {/* set content of post */}
-        <div className="mb-3">
-          <label htmlFor="postContent" className="form-label">
-            Post Content
-          </label>
+        <div className="card mt-4">
+          <div className="card-body px-4 py-3">
+            {/* set title of post */}
+            <div className="mb-3">
+              <label htmlFor="postTitle" className="form-label">
+                Post Title
+              </label>
 
-          <textarea
-            id="postContent"
-            className={`form-control ${
-              validated && content.trim() !== '' ? 'is-valid' : ''
-            } ${validated && content.trim() === '' ? 'is-invalid' : ''}`}
-            rows="10"
-            placeholder="Start writing your post..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            required
-          />
-          <div className="invalid-feedback">Please enter post content.</div>
+              <input
+                type="text"
+                id="postTitle"
+                className={`form-control ${
+                  validated && title.trim() !== '' ? 'is-valid' : ''
+                } ${validated && title.trim() === '' ? 'is-invalid' : ''}`}
+                placeholder="Enter your post title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                pattern=".*\S+.*"
+              />
+              <div className="invalid-feedback">Please enter a post title.</div>
+            </div>
+
+            {/* set content of post */}
+            <div className="mb-3">
+              <label htmlFor="postContent" className="form-label">
+                Post Content
+              </label>
+
+              <textarea
+                id="postContent"
+                className={`form-control ${
+                  validated && content.trim() !== '' ? 'is-valid' : ''
+                } ${validated && content.trim() === '' ? 'is-invalid' : ''}`}
+                rows="10"
+                placeholder="Start writing your post..."
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                required
+              />
+              <div className="invalid-feedback">Please enter post content.</div>
+            </div>
+          </div>
         </div>
-
-        {/* submit post information (connect onSave to backend later) */}
-        <button type="submit" className="btn btn-primary">
-          {isEditing ? 'Save Changes' : 'Publish Post'}
-        </button>
       </form>
     </div>
   );

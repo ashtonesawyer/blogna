@@ -40,7 +40,7 @@ const Navbar = function Navbar() {
           </li>
 
           <li>
-            <Link className="blogna-button" to="/write/new">
+            <Link className="blogna-button" to="/write/new" state={{ from: location.pathname }}>
               Write a Post
             </Link>
           </li>

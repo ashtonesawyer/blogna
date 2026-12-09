@@ -55,3 +55,11 @@ $border-radius-lg: 12px;
   outline-offset: 4px;
   box-shadow: none;
 }
+
+.card {
+  background-color: $surface;
+}
+
+.w-80 {
+  max-width: 80%;
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router';
+import { Link, useNavigate, useLocation } from 'react-router';
 import { getReturnPath } from '../utils';
 import useAuth from '../context/useAuth';
 
@@ -54,67 +54,80 @@ const Login = function Login() {
 
   return (
     <main className="container mt-5">
-      <h2>Sign in</h2>
-
-      {/* show message when session expires */}
-      {sessionExpired && (
-        <div className="alert alert-warning" role="alert">
-          Your session has expired. Please sign in again.
-        </div>
-      )}
-
-      {/* if unsuccessful [success redirects to home] */}
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
-
-      <form noValidate className={validated ? 'was-validated' : ''} onSubmit={handleSubmit}>
-        {/* email input */}
-        <div className="mb-3">
-          <label htmlFor="email" className="form-label">
-            Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            className="form-control"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <div className="invalid-feedback">Please enter a valid email.</div>
-        </div>
-
-        {/* password input */}
-        <div className="mb-3">
-          <label htmlFor="password" className="form-label">
-            Password
-          </label>
-          <input
-            type="password"
-            id="password"
-            className="form-control"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={10}
-            maxLength={100}
-            pattern=".*\S+.*"
-            required
-          />
-          <div className="invalid-feedback">
-            Please enter a valid password between 10 and 100 characters.
+      <div className=" container w-80">
+        {/* show message when session expires */}
+        {sessionExpired && (
+          <div className="alert alert-warning" role="alert">
+            Your session has expired. Please sign in again.
           </div>
-        </div>
+        )}
 
-        {/* submit login information (backend added later) */}
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign in'}
-        </button>
-      </form>
+        <h2>Sign in</h2>
+
+        {/* if unsuccessful [success redirects to home] */}
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
+        )}
+
+        <div className="card mt-4 p-4">
+          <form
+            noValidate
+            className={`d-flex flex-column gap-3 ${validated ? 'was-validated' : ''}`}
+            onSubmit={handleSubmit}
+          >
+            {/* email input */}
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                className="form-control"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <div className="invalid-feedback">Please enter a valid email.</div>
+            </div>
+
+            {/* password input */}
+            <div className="mb-3">
+              <label htmlFor="password" className="form-label">
+                Password
+              </label>
+              <input
+                type="password"
+                id="password"
+                className="form-control"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={10}
+                maxLength={100}
+                pattern=".*\S+.*"
+                required
+              />
+              <div className="invalid-feedback">
+                Please enter a valid password between 10 and 100 characters.
+              </div>
+            </div>
+
+            <div>
+              <button type="submit" className="btn btn-primary w-100" disabled={loading}>
+                {loading ? 'Signing in...' : 'Sign in'}
+              </button>
+              <div className="d-flex gap-2 text-muted justify-content-center mt-2">
+                <p>New to the community?</p>
+                <Link to="/register">Create an account</Link>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
     </main>
   );
 };
