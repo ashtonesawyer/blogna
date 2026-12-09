@@ -2,10 +2,10 @@ import { rateLimit } from 'express-rate-limit';
 
 const skipLimit = () => process.env.SKIP_RATE_LIMIT === 'true';
 
-// all endpoints -- 100 reqs per 15 mins
+// all endpoints -- 1000 reqs per 15 mins
 export const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 min in ms
-  limit: 100,
+  limit: 1000,
   skip: skipLimit,
   message: {
     error: 'Too many requests. Please try again later',
