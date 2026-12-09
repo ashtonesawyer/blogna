@@ -22,7 +22,7 @@ services:
       - '5432:5432'
 
   migration:
-    restart: no
+    restart: 'no'
     environment:
       DB_NAME: blogna_db
       DB_USER: blogna
