@@ -1,5 +1,9 @@
-import { describe, expect, it, beforeAll, afterAll } from '@jest/globals';
+import { describe, expect, it, beforeEach, beforeAll, afterAll } from '@jest/globals';
 import express from 'express';
+
+beforeEach(() => {
+  process.env.SKIP_RATE_LIMIT = 'true';
+});
 
 describe('API Test', () => {
   const app = express();

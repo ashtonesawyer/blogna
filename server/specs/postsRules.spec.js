@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, beforeEach } from '@jest/globals';
 import express from 'express';
 import { matchedData } from 'express-validator';
 import request from 'supertest';
@@ -23,6 +23,10 @@ app.patch('/posts/:id', patchRules, validate, (req, res) => {
 
 app.post('/comments', createCommentRules, validate, (req, res) => {
   return res.json(matchedData(req, { locations: ['body'] }));
+});
+
+beforeEach(() => {
+  process.env.SKIP_RATE_LIMIT = 'true';
 });
 
 describe('Post and comment validation', () => {
