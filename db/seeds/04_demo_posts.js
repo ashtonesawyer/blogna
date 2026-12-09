@@ -96,7 +96,9 @@ export const seed = async function seed(knex) {
       .whereIn('author_id', [...authorIds.values()])
       .select('id', 'author_id', 'title', 'content');
 
-    const existingByKey = new Map(existing.map((post) => [`${post.author_id}:${post.title}`, post]));
+    const existingByKey = new Map(
+      existing.map((post) => [`${post.author_id}:${post.title}`, post]),
+    );
 
     await Promise.all(
       posts.map((post) => {
@@ -110,10 +112,12 @@ export const seed = async function seed(knex) {
         if (savedPost.content === post.content) return null;
 
         // Refresh changed demo text while retaining its publication date.
-        return trx('posts').where('id', savedPost.id).update({
-          content: post.content,
-          updated_at: trx.fn.now(0),
-        });
+        return trx('posts')
+          .where('id', savedPost.id)
+          .update({
+            content: post.content,
+            updated_at: trx.fn.now(0),
+          });
       }),
     );
   });
