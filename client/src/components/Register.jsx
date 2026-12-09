@@ -73,88 +73,92 @@ const Register = function Register() {
 
   return (
     <main className="container mt-5">
-      <h2>Register</h2>
-      <p>Create an account to start posting on B'logna.</p>
+      <div className="container w-80">
+        <h2>Register</h2>
+        <p>Create an account to start posting on B'logna.</p>
 
-      {/* show message when form is submitted */}
-      {submitted && (
-        <div className="alert alert-success" role="alert">
-          Account successfully registered.
-        </div>
-      )}
-
-      {/* if registration unsuccessful */}
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
-
-      {/* registration form */}
-      <form noValidate className={validated ? 'was-validated' : ''} onSubmit={handleSubmit}>
-        {/* full name input */}
-        <div className="mb-3">
-          <label htmlFor="fullname" className="form-label">
-            Full name
-          </label>
-          <input
-            type="text"
-            id="fullname"
-            className="form-control"
-            placeholder="Enter your full name"
-            value={fullname}
-            onChange={(e) => setFullname(e.target.value)}
-            minLength={2}
-            maxLength={50}
-            required
-            pattern=".*\S+.*"
-          />
-          <div className="invalid-feedback">
-            Please enter a full name between 2 and 50 characters.
+        {/* show message when form is submitted */}
+        {submitted && (
+          <div className="alert alert-success" role="alert">
+            Account successfully registered.
           </div>
-        </div>
-        {/* email input */}
-        <div className="mb-3">
-          <label htmlFor="email" className="form-label">
-            Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            className="form-control"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <div className="invalid-feedback">Please enter a valid email.</div>
-        </div>
-        {/* password input */}
-        <div className="mb-3">
-          <label htmlFor="password" className="form-label">
-            Password
-          </label>
-          <input
-            type="password"
-            id="password"
-            className="form-control"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={10}
-            maxLength={100}
-            pattern=".*\S+.*"
-            required
-          />
-          <div className="invalid-feedback">
-            Please enter a valid password between 10 and 100 characters.
+        )}
+
+        {/* if registration unsuccessful */}
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
           </div>
+        )}
+
+        <div className="card mt-4 p-4">
+          {/* registration form */}
+          <form noValidate className={`d-flex flex-column gap-2 ${validated ? 'was-validated' : ''}`} onSubmit={handleSubmit}>
+            {/* full name input */}
+            <div className="mb-3">
+              <label htmlFor="fullname" className="form-label">
+                Full name
+              </label>
+              <input
+                type="text"
+                id="fullname"
+                className="form-control"
+                placeholder="Enter your full name"
+                value={fullname}
+                onChange={(e) => setFullname(e.target.value)}
+                minLength={2}
+                maxLength={50}
+                required
+                pattern=".*\S+.*"
+              />
+              <div className="invalid-feedback">
+                Please enter a full name between 2 and 50 characters.
+              </div>
+            </div>
+            {/* email input */}
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                className="form-control"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <div className="invalid-feedback">Please enter a valid email.</div>
+            </div>
+            {/* password input */}
+            <div className="mb-3">
+              <label htmlFor="password" className="form-label">
+                Password
+              </label>
+              <input
+                type="password"
+                id="password"
+                className="form-control"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={10}
+                maxLength={100}
+                pattern=".*\S+.*"
+                required
+              />
+              <div className="invalid-feedback">
+                Please enter a valid password between 10 and 100 characters.
+              </div>
+            </div>
+            {/* submit registration information */}
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? 'Registering...' : 'Register'}
+            </button>
+          </form>
         </div>
-        {/* submit registration information */}
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Registering...' : 'Register'}
-        </button>
-      </form>
+      </div>
     </main>
   );
 };
