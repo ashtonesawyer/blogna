@@ -163,7 +163,8 @@ describe('POST /auth/register', () => {
 describe('POST /auth/login', () => {
   beforeEach(() => {
     process.env.SKIP_RATE_LIMIT = 'true';
-  }); 
+  });
+
   it('requires email field', async () => {
     const res = await request(app)
       .post('/api/auth/login')
@@ -300,6 +301,40 @@ describe('POST /auth/login', () => {
         password: 'testpassword',
       })
       .expect(500);
+
+    expect(res.body).toBeDefined();
+  });
+
+  it('rate limites to 5 requests per 5 minutes', async () => {
+    process.env.SKIP_RATE_LIMIT = 'false';
+
+    mockFirst.mockResolvedValue({
+      id: 1,
+      email: 'alice@bob.com',
+      // eslint-disable-next-line camelcase
+      passwd_hash: 'hashedpassword',
+    });
+    mockVerify.mockReturnValue(true);
+
+    await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app)
+          .post('/api/auth/login')
+          .send({
+            email: 'alice@bob.com',
+            password: 'testpassword',
+          })
+          .expect(200),
+      ),
+    );
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'alice@bob.com',
+        password: 'testpassword',
+      })
+      .expect(429);
 
     expect(res.body).toBeDefined();
   });
