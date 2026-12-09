@@ -93,7 +93,11 @@ const Register = function Register() {
 
         <div className="card mt-4 p-4">
           {/* registration form */}
-          <form noValidate className={`d-flex flex-column gap-2 ${validated ? 'was-validated' : ''}`} onSubmit={handleSubmit}>
+          <form
+            noValidate
+            className={`d-flex flex-column gap-2 ${validated ? 'was-validated' : ''}`}
+            onSubmit={handleSubmit}
+          >
             {/* full name input */}
             <div className="mb-3">
               <label htmlFor="fullname" className="form-label">

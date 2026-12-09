@@ -81,7 +81,9 @@ const WritePost = function WritePost({ post = null }) {
         <div className="d-flex justify-content-between">
           <h2>{isEditing ? 'Edit Post' : 'Write a Post'}</h2>
           <div className="d-flex gap-4">
-            <Link className="btn btn-secondary" to={prevPath}>Cancel</Link>
+            <Link className="btn btn-secondary" to={prevPath}>
+              Cancel
+            </Link>
             <button type="submit" className="btn btn-primary">
               {isEditing ? 'Save Changes' : 'Publish Post'}
             </button>

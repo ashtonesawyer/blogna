@@ -491,7 +491,11 @@ const SinglePost = function SinglePost({ postId }) {
 
             {user && user.id === post.authorId && (
               <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                <Link className="btn btn-secondary" to={`/write/${post.id}/edit`} state={{ post, from: location.pathname }}>
+                <Link
+                  className="btn btn-secondary"
+                  to={`/write/${post.id}/edit`}
+                  state={{ post, from: location.pathname }}
+                >
                   Edit Post
                 </Link>
 

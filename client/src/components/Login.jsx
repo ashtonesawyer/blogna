@@ -72,7 +72,11 @@ const Login = function Login() {
         )}
 
         <div className="card mt-4 p-4">
-          <form noValidate className={`d-flex flex-column gap-3 ${validated ? 'was-validated' : ''}`} onSubmit={handleSubmit}>
+          <form
+            noValidate
+            className={`d-flex flex-column gap-3 ${validated ? 'was-validated' : ''}`}
+            onSubmit={handleSubmit}
+          >
             {/* email input */}
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
@@ -118,7 +122,7 @@ const Login = function Login() {
               </button>
               <div className="d-flex gap-2 text-muted justify-content-center mt-2">
                 <p>New to the community?</p>
-                <Link to='/register'>Create an account</Link>
+                <Link to="/register">Create an account</Link>
               </div>
             </div>
           </form>
