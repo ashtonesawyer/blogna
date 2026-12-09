@@ -6,13 +6,13 @@ import { limiter } from './middleware/limiters.js';
 const parseProxy = function parseProxy(str) {
   switch (str) {
     case 'true':
-      return true
+      return true;
     case 'false':
-      return false
+      return false;
     default:
-      return str
+      return str;
   }
-}
+};
 
 const app = express();
 
