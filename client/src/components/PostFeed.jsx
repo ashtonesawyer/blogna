@@ -1,12 +1,9 @@
-/* 
-REPLACE hardcoded homepage with actual posts.
-*/
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import PostPreview from './PostPreview';
 import { formatDate, requestJSON } from '../utils';
 
 // Omit limit to show every post; Home supplies limit={2}.
-const PostFeed = function PostFeed({ limit }) {
+const PostFeed = function PostFeed({ limit, search }) {
   const [posts, setPosts] = useState(null);
   const [error, setError] = useState('');
 
@@ -32,11 +29,24 @@ const PostFeed = function PostFeed({ limit }) {
     return () => controller.abort();
   }, []);
 
+  const show = useMemo(() => {
+    if (!search || !posts) return posts;
+
+    const q = search.toLowerCase();
+
+    return posts.filter((post) => {
+      console.log(post);
+      return post.title.toLowerCase().includes(q) || post.content.toLowerCase().includes(q);
+    });
+
+  }, [search, posts]);
+
   if (error) return <p role="alert">{error}</p>;
   if (posts === null) return <p role="status">Loading stories…</p>;
   if (posts.length === 0) return <p>No stories have been published yet.</p>;
+  if (show.length === 0) return <p>No stories match your search.</p>;
 
-  const visiblePosts = Number.isInteger(limit) ? posts.slice(0, Math.max(0, limit)) : posts;
+  const visiblePosts = Number.isInteger(limit) ? show.slice(0, Math.max(0, limit)) : show;
 
   return (
     <div className="post-list">

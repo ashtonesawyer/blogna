@@ -3,11 +3,11 @@ import GuestRoute from './components/GuestRoute';
 import Home from './components/Home';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
-import Discover from './components/Discover';
 import ProtectedRoute from './components/ProtectedRoute';
 import Register from './components/Register';
 import SinglePost from './components/SinglePost';
 import WritePost, { EditPost } from './components/WritePost';
+import Discover, { Results } from './components/Discover';
 import './styles/App.css';
 
 // Display one shared navbar above the current page
@@ -34,6 +34,7 @@ const App = function App() {
       <Route element={<Page />}>
         <Route path="/" element={<Home />} />
         <Route path="/discover" element={<Discover />} />
+        <Route path="/results" element={<Results />} />
 
         <Route
           path="/login"

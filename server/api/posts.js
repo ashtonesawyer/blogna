@@ -57,6 +57,7 @@ router.get('/', async (req, res, next) => {
       .select(
         'posts.id',
         'posts.title',
+        'posts.content',
         'posts.created_at as createdAt',
         'users.fullname as authorName',
         db.raw('left(??, ?) as ??', ['posts.content', 160, 'excerpt']),
