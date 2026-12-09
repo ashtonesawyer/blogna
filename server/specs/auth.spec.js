@@ -51,7 +51,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   process.env.SKIP_RATE_LIMIT = 'true';
-  
+
   jest.clearAllMocks();
 
   mockDb.mockReturnValue({
