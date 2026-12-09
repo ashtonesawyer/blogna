@@ -99,6 +99,33 @@ router.get(
   },
 );
 
+//Return a single complete post with the public author details.
+//Reading a post is available to vistiros without a signed-in session.
+router.get('/:id', async (req, res, next) => {
+  try {
+    const post = await db('posts')
+      .join('users', 'posts.author_id', 'users.id')
+      .select(
+        'posts.id',
+        'posts.title',
+        'posts.content',
+        'posts.created_at as createdAt',
+        'users.fullname as authorName',
+        'users.id as authorId',
+      )
+      .where('posts.id', Number(req.params.id))
+      .first();
+
+    if (!post) {
+      return res.status(404).json({ msg: 'Post Not Found.' });
+    }
+
+    return res.json({ post });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 // Save a post using the author from the verified session cookie.
 // Authenticate, validate, and then save the post.
 router.post('/', authJWT, createPostRules, validate, async (req, res, next) => {
