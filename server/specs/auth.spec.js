@@ -161,6 +161,9 @@ describe('POST /auth/register', () => {
 });
 
 describe('POST /auth/login', () => {
+  beforeEach(() => {
+    process.env.SKIP_RATE_LIMIT = 'true';
+  }); 
   it('requires email field', async () => {
     const res = await request(app)
       .post('/api/auth/login')
