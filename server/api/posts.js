@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { matchedData, param } from 'express-validator';
+//import { matchedData, param } from 'express-validator';
+import { matchedData, param, query } from 'express-validator';
 import db from '../db.js';
 import authJWT from '../middleware/authJWT.js';
 import validate from '../middleware/validator.js';
@@ -49,28 +50,57 @@ router.param('id', async (req, res, next) => {
   }
 });
 
-// Return homepage summaries, with the newest posts first.
-router.get('/', async (req, res, next) => {
-  try {
-    const posts = await db('posts')
-      .join('users', 'posts.author_id', 'users.id')
-      .select(
-        'posts.id',
-        'posts.title',
-        'posts.created_at as createdAt',
-        'users.fullname as authorName',
-        db.raw('left(??, ?) as ??', ['posts.content', 160, 'excerpt']),
-      )
-      .orderBy('posts.created_at', 'desc')
-      .orderBy('posts.id', 'desc');
+//Searching and reading posts are public, including for signed-out visitors
+router.get(
+  '/',
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('Search must be text.')
+    .bail()
+    .trim()
+    .isLength({ max: 200 })
+    .withMessage('Search must be 200 characters or fewer.'),
+  validate,
+  async (req, res, next) => {
+    const { q = '' } = matchedData(req, { locations: ['query'] });
 
-    return res.json({ posts });
-  } catch (error) {
-    return next(error);
-  }
-});
+    try {
+      const postsQuery = db('posts')
+        .join('users', 'posts.author_id', 'users.id')
+        .select(
+          'posts.id',
+          'posts.title',
+          'posts.created_at as createdAt',
+          'users.fullname as authorName',
+          db.raw('left(??, ?) as ??', ['posts.content', 160, 'excerpt']),
+        )
+        .orderBy('posts.created_at', 'desc')
+        .orderBy('posts.id', 'desc');
 
-// Return the complete article for the single-post view.
+      if (q) {
+        //SQL wildcard characters as literal search text
+        const pattern = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+
+        postsQuery.where((builder) => {
+          builder
+            .whereILike('posts.title', pattern)
+            .orWhereILike('posts.content', pattern)
+            .orWhereILike('users.fullname', pattern);
+        });
+      }
+
+      const posts = await postsQuery;
+
+      return res.json({ posts });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
+
+//Return a single complete post with the public author details.
+//Reading a post is available to vistiros without a signed-in session.
 router.get('/:id', async (req, res, next) => {
   try {
     const post = await db('posts')
@@ -87,7 +117,7 @@ router.get('/:id', async (req, res, next) => {
       .first();
 
     if (!post) {
-      return res.status(404).json({ msg: 'Post not found.' });
+      return res.status(404).json({ msg: 'Post Not Found.' });
     }
 
     return res.json({ post });
