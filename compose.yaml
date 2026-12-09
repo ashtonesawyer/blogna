@@ -24,6 +24,7 @@ services:
   migration:
     restart: 'no'
     environment:
+      TZ: America/Los_Angeles
       DB_NAME: blogna_db
       DB_USER: blogna
       DB_PASSWORD: passthebologna
